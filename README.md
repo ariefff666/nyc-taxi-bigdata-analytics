@@ -67,7 +67,7 @@ nyc-taxi-bigdata-analytics/
 | Fase | Cakupan & Artefak Utama | Status |
 | :--- | :--- | :--- |
 | **Fase 0** | Inisialisasi workspace, `.gitignore`, dependensi, `README.md`, & repo Git | Selesai |
-| **Fase 1** | Tahap 1 — Evaluasi Kasus & Definisi Masalah (Bab 1) | Menunggu |
+| **Fase 1** | Tahap 1 — Evaluasi Kasus & Definisi Masalah (Bab 1) | Selesai |
 | **Fase 2** | Tahap 2 — Identifikasi Data, Bukti 5V, & Data Dictionary Awal (Bab 2) | Menunggu |
 | **Fase 3** | Tahap 3 — Akuisisi Data & Penyaringan Awal (Bab 3) | Menunggu |
 | **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Menunggu |

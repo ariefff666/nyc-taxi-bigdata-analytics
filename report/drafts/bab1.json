@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "stage": 1,
+    "chapter": "Bab 1",
+    "title": "Bab 1. Evaluasi Kasus dan Definisi Masalah (Tahap 1)",
+    "status": "draft_complete_pending_stage2_volume_sync",
+    "sync_after_stage2": [
+      "exact_raw_row_count",
+      "exact_raw_parquet_size_mb",
+      "exact_estimated_uncompressed_size_mb"
+    ],
+    "project_title": "Analisis Pola Mobilitas Perkotaan, Dinamika Tarif, dan Perilaku Pemberian Tip pada NYC Yellow Taxi Trip Records Menggunakan Arsitektur Hibrida PySpark, Google BigQuery, dan Streamlit",
+    "author": "Muhammad Arief Pratama",
+    "nim": "09021182328020",
+    "dataset": "NYC Yellow Taxi Trip Records — Kuartal 1 Tahun 2024 (Januari–Maret 2024) + Taxi Zone Lookup Table"
+  },
+  "section_1_1_latar_belakang": {
+    "heading": "1.1 Latar Belakang",
+    "paragraphs": [
+      "Sistem transportasi perkotaan di kota metropolitan padat seperti New York City menghasilkan jutaan jejak perjalanan harian yang merekam dinamika mobilitas warga, distribusi spasial permintaan, serta tekanan kemacetan di berbagai koridor jalan. Kajian eksplorasi data spasial-temporal berskala besar menunjukkan bahwa catatan perjalanan taksi merupakan sensor mobilitas perkotaan yang bernilai tinggi untuk memahami ritme aktivitas ekonomi, keterhubungan antarzona, dan anomali lalu lintas perkotaan secara objektif [2].",
+      "New York City Taxi and Limousine Commission (NYC TLC) mempublikasikan catatan perjalanan resmi Yellow Taxi secara terbuka dalam format Apache Parquet [1]. Pada cakupan Kuartal 1 Tahun 2024 (Januari–Maret 2024) yang dipadukan dengan tabel referensi Taxi Zone Lookup, setiap rekaman memuat atribut waktu penjemputan dan penurunan penumpang, jarak tempuh, lokasi zona asal-tujuan, jumlah penumpang, rincian tarif dasar, tol, biaya kemacetan, biaya bandara, metode pembayaran, serta nominal tip. Kompleksitas struktur tarif dan perbedaan karakteristik antara rute perkotaan dan rute bandara menuntut analisis diagnostik yang cermat—termasuk penanganan aturan domain bahwa nominal tip otomatis hanya tercatat untuk pembayaran kartu kredit (payment_type = 1), sedangkan pembayaran tunai (payment_type = 2) tidak merekam tip dalam sistem argometer [1].",
+      "Dari sudut pandang operasional dan tata kelola armada, ketimpangan antara permintaan dan ketersediaan armada pada jam sibuk maupun akhir pekan, turunnya kecepatan efektif akibat kemacetan terhadap rasio tarif per mil, serta konsentrasi rute Origin-Destination antar-Borough sering kali sulit diidentifikasi secara presisi tanpa pengolahan data berskala besar. Berdasarkan estimasi awal sebelum proses akuisisi dan profiling dilakukan, gabungan catatan perjalanan Q1 2024 diperkirakan mencapai sekitar 9,5 juta baris (angka volume, ukuran berkas, dan proporsi nilai kosong eksak akan diverifikasi serta disinkronkan secara otomatis pada Tahap 2). Skala jutaan baris ini melampaui batas lembar kerja perangkat lunak konvensional seperti Microsoft Excel [6] dan rawan memicu kendala memori pada pemrosesan tunggal di mesin lokal.",
+      "Untuk menjawab tantangan tersebut secara sistematis, terukur, dan sepenuhnya reproducible, proyek ini mengadopsi sembilan tahap Siklus Analitik Big Data [3] dengan arsitektur hibrida Jalur C tanpa biaya infrastruktur (Rp 0): Apache Spark/PySpark [4] untuk validasi dan pembersihan terdistribusi di atas berkas Apache Parquet [1], Google BigQuery Sandbox [5] dengan skema partisi serta clustering untuk analitik SQL dan pengujian efisiensi pemindaian byte, PySpark MLlib untuk pemodelan prediksi tarif, serta Streamlit dan Plotly sebagai dashboard interaktif publik."
+    ],
+    "rumusan_masalah": "Bagaimana merancang dan mengeksekusi pipeline analitik Big Data end-to-end yang reproducible di atas NYC Yellow Taxi Trip Records Kuartal 1 Tahun 2024 (estimasi awal ~9,5 juta baris, diverifikasi eksak pada Tahap 2) untuk memetakan pola mobilitas spasial-temporal, mendiagnosis determinan tarif efektif per mil dan persentase tip kartu kredit, mengidentifikasi rute Origin-Destination dominan serta tren harian, dan mengevaluasi akurasi model prediksi total tarif pada infrastruktur gratis?"
+  },
+  "section_1_2_pertanyaan_dan_indikator": {
+    "heading": "1.2 Pertanyaan Analisis dan Indikator",
+    "intro": "Untuk mengarahkan tahapan eksplorasi, pembersihan, pemodelan SQL, hingga visualisasi dashboard, ditetapkan tiga pertanyaan analisis utama beserta indikator kinerja (KPI) dan jenis analisisnya pada tabel berikut.",
+    "columns": [
+      "No",
+      "Pertanyaan Analisis",
+      "KPI / Metrik",
+      "Jenis Analisis"
+    ],
+    "rows": [
+      {
+        "no": "Q1",
+        "pertanyaan": "Bagaimana pola distribusi volume perjalanan, jarak tempuh, durasi, dan total pendapatan NYC Yellow Taxi berdasarkan dimensi waktu (jam operasional, hari kerja vs akhir pekan) serta zona geografis penjemputan utama?",
+        "kpi_metrik": "Total volume perjalanan (jumlah trip), rata-rata dan median jarak tempuh (mil), rata-rata dan median durasi (menit), total dan rata-rata pendapatan total_amount (USD), distribusi persentase trip per jam (00–23) dan slot waktu, perbandingan metrik Weekday vs Weekend, serta peringkat Top 10 PUZone dan pangsa per PUBorough.",
+        "jenis_analisis": "Deskriptif",
+        "mapped_analyses": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      },
+      {
+        "no": "Q2",
+        "pertanyaan": "Faktor-faktor operasional dan geografis apa saja (kecepatan/kemacetan, rute bandara vs non-bandara, metode pembayaran, dan biaya tambahan) yang memengaruhi besaran tarif efektif per mil serta variasi persentase pemberian tip pada transaksi kartu kredit?",
+        "kpi_metrik": "Pangsa volume dan kontribusi pendapatan per metode pembayaran (payment_type), tarif efektif per mil (fare_per_mile, USD/mil), kecepatan rata-rata (avg_speed_mph, mph), durasi per mil (menit/mil), komposisi biaya (fare_amount, tolls_amount, Airport_fee, congestion_surcharge), serta rata-rata dan median tip_pct (%) khusus transaksi kartu kredit (payment_type = 1).",
+        "jenis_analisis": "Diagnostik",
+        "mapped_analyses": [
+          "A4",
+          "A5",
+          "A6",
+          "A7"
+        ]
+      },
+      {
+        "no": "Q3",
+        "pertanyaan": "Rute Origin-Destination antar-zona mana yang paling dominan di tiap Borough, bagaimana tren pergerakan harian (7-day moving average), dan seberapa akurat model Machine Learning dalam memprediksi total tarif (total_amount)?",
+        "kpi_metrik": "Peringkat Top 3 rute Origin-Destination (PUZone -> DOZone) per PUBorough berbasis DENSE_RANK, volume dan pendapatan harian beserta 7-day moving average (MA-7), serta metrik evaluasi regresi total_amount pada set uji 20% (RMSE dalam USD, MAE dalam USD, dan koefisien determinasi R²).",
+        "jenis_analisis": "Diagnostik & Prediktif",
+        "mapped_analyses": [
+          "A8",
+          "ML-7.4"
+        ]
+      }
+    ]
+  },
+  "section_1_3_tujuan_dan_manfaat": {
+    "heading": "1.3 Tujuan dan Manfaat",
+    "tujuan": [
+      "Memetakan karakteristik distribusi volume perjalanan, jarak, durasi, pendapatan, serta konsentrasi zona penjemputan utama pada data NYC Yellow Taxi Q1 2024 berdasarkan dimensi jam operasional, hari kerja vs akhir pekan, dan wilayah administratif (menjawab Q1).",
+      "Menganalisis secara diagnostik pengaruh tingkat kemacetan/kecepatan, rute bandara terhadap non-bandara, metode pembayaran, serta struktur biaya tambahan terhadap tarif efektif per mil dan variasi persentase tip pada transaksi kartu kredit secara bebas bias (menjawab Q2).",
+      "Mengungkap koridor Origin-Destination paling dominan di setiap Borough dan dinamika tren harian berbasis 7-day moving average melalui Window Functions BigQuery, serta membangun dan mengevaluasi model regresi PySpark MLlib untuk memprediksi total_amount menggunakan fitur non-leakage (menjawab Q3).",
+      "Membangun pipeline pengolahan data berlapis (Raw -> Filtered -> Clean -> Analytics) yang terdokumentasi di GitHub dan menyajikan temuan melalui dashboard interaktif publik Streamlit dan Plotly."
+    ],
+    "manfaat": [
+      {
+        "pihak": "Pengemudi Taksi",
+        "uraian": "Memberikan acuan zona penjemputan potensial dan slot waktu operasional dengan rasio pendapatan dan peluang tip kartu kredit yang lebih optimal."
+      },
+      {
+        "pihak": "Operator Armada & Regulator (NYC TLC)",
+        "uraian": "Menyediakan dasar kuantitatif untuk evaluasi alokasi armada antara kawasan pusat bisnis dan bandara serta pemantauan transparansi struktur tarif dan biaya tambahan."
+      },
+      {
+        "pihak": "Perencana Transportasi Perkotaan",
+        "uraian": "Mengidentifikasi koridor Origin-Destination tersibuk dan periode kemacetan kritis guna mendukung rekayasa lalu lintas serta perencanaan integrasi angkutan publik."
+      },
+      {
+        "pihak": "Akademik & Praktisi Data",
+        "uraian": "Menjadi referensi implementasi arsitektur Big Data hibrida berbiaya nol (PySpark + Parquet + BigQuery Sandbox + Streamlit) lengkap dengan audit kualitas data dan benchmark optimasi pemindaian query."
+      }
+    ]
+  },
+  "section_1_4_justifikasi_big_data": {
+    "heading": "1.4 Justifikasi Pendekatan Big Data",
+    "intro": "Pemilihan arsitektur hibrida berbasis PySpark, Apache Parquet, dan Google BigQuery Sandbox didasarkan pada pertimbangan volume data, keterbatasan perangkat lunak konvensional, kapabilitas platform, dan efisiensi biaya berikut.",
+    "columns": [
+      "Pertimbangan",
+      "Penjelasan"
+    ],
+    "rows": [
+      {
+        "pertimbangan": "Ukuran data dan laju pertumbuhan",
+        "penjelasan": "Cakupan Q1 2024 (tiga berkas bulanan Yellow Taxi dan tabel Taxi Zone Lookup) diperkirakan secara awal berjumlah sekitar 9,5 juta baris transaksi—melampaui batas minimal proyek 500.000 baris lebih dari 18 kali lipat (angka eksak akan dikonfirmasi pada Tahap 2). Selain itu, NYC TLC merilis pembaruan berkala setiap bulan sehingga akumulasi historis tahunan tumbuh hingga puluhan juta rekaman."
+      },
+      {
+        "pertimbangan": "Keterbatasan alat konvensional",
+        "penjelasan": "Microsoft Excel memiliki batas keras 1.048.576 baris dan 16.384 kolom per lembar kerja [6], sehingga satu berkas bulanan pun tidak dapat dibuka utuh tanpa pemecahan manual yang merusak integritas analisis. Sementara itu, pemrosesan Pandas single-thread berbasis RAM pada jutaan baris dan 19+ kolom saat operasi JOIN, deduplikasi, dan agregasi berisiko memicu lonjakan memori bergiga-bita dan kegagalan Out-of-Memory (OOM) pada laptop standar."
+      },
+      {
+        "pertimbangan": "Manfaat platform yang dipilih",
+        "penjelasan": "Pendekatan Jalur C (Hibrida) memanfaatkan format kolumnar Apache Parquet yang terkompresi dan efisien secara I/O [1]; PySpark untuk validasi, pembersihan, dan pemodelan MLlib secara paralel dengan lazy evaluation serta mekanisme spill-to-disk [4]; Google BigQuery Sandbox untuk eksekusi analitik SQL terkelola dengan partisi tanggal (PARTITION BY pickup_date) dan clustering (CLUSTER BY PUBorough, payment_type) guna memangkas byte terproses [5]; serta Streamlit dan Plotly untuk menyajikan visualisasi interaktif dari tabel agregasi ringkas."
+      },
+      {
+        "pertimbangan": "Biaya dan kelayakan (free tier, kuota)",
+        "penjelasan": "Seluruh komponen berjalan dengan biaya Rp 0 tanpa memerlukan kartu kredit. PySpark, Python, Apache Parquet, Streamlit, dan Plotly bersifat sumber terbuka. Google BigQuery Sandbox menyediakan kuota gratis 10 GiB penyimpanan aktif dan 1 TiB pemrosesan query per bulan dengan masa retensi tabel 60 hari serta pembatasan pernyataan DML (UPDATE/DELETE/MERGE), sehingga pembersihan tuntas di PySpark sebelum pemuatan ke BigQuery melalui DDL/DQL [5]. Publikasi dashboard memanfaatkan tingkatan gratis Streamlit Community Cloud."
+      }
+    ]
+  },
+  "references_ieee": [
+    {
+      "key": "[1]",
+      "citation": "New York City Taxi and Limousine Commission (TLC), \"TLC Trip Record Data,\" City of New York. [Online]. Available: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page"
+    },
+    {
+      "key": "[2]",
+      "citation": "N. Ferreira, J. Poco, H. T. Vo, J. Freire, and C. T. Silva, \"Visual Exploration of Big Spatio-Temporal Urban Data: A Study of New York City Taxi Trips,\" IEEE Trans. Vis. Comput. Graph., vol. 19, no. 12, Dec. 2013, doi: 10.1109/TVCG.2013.226."
+    },
+    {
+      "key": "[3]",
+      "citation": "T. Erl, W. Khattak, and P. Buhler, Big Data Fundamentals: Concepts, Drivers & Techniques. Boston, MA, USA: Prentice Hall, 2016."
+    },
+    {
+      "key": "[4]",
+      "citation": "M. Zaharia et al., \"Apache Spark: A Unified Engine for Big Data Processing,\" Commun. ACM, vol. 59, no. 11, pp. 56–65, Nov. 2016, doi: 10.1145/2934664."
+    },
+    {
+      "key": "[5]",
+      "citation": "Google Cloud, \"Use the BigQuery sandbox,\" Google Cloud Documentation. [Online]. Available: https://cloud.google.com/bigquery/docs/sandbox"
+    },
+    {
+      "key": "[6]",
+      "citation": "Microsoft, \"Excel specifications and limits,\" Microsoft Support. [Online]. Available: https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3"
+    }
+  ]
+}
