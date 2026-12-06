@@ -1,0 +1,473 @@
+{
+  "profiled_at_wib": "2026-12-06T21:05:58.703287+07:00",
+  "runtime": {
+    "elapsed_sec": 48.55,
+    "spark_version": "4.3.0",
+    "python_version": "3.13.7",
+    "java_version": "21.0.7"
+  },
+  "volume_summary": {
+    "total_trip_rows": 9554778,
+    "total_compressed_bytes": 160389205,
+    "total_compressed_mb": 152.96,
+    "total_uncompressed_bytes": 253181758,
+    "total_uncompressed_mb": 241.45,
+    "compression_ratio": 1.58,
+    "min_required_rows": 500000,
+    "multiple_over_min_rows": 19.11,
+    "per_month": [
+      {
+        "month": "2024-01",
+        "filename": "yellow_tripdata_2024-01.parquet",
+        "row_count": 2964624,
+        "compressed_bytes": 49961641,
+        "compressed_mb": 47.65,
+        "uncompressed_bytes": 78840292,
+        "uncompressed_mb": 75.19,
+        "num_columns": 19
+      },
+      {
+        "month": "2024-02",
+        "filename": "yellow_tripdata_2024-02.parquet",
+        "row_count": 3007526,
+        "compressed_bytes": 50349284,
+        "compressed_mb": 48.02,
+        "uncompressed_bytes": 79498098,
+        "uncompressed_mb": 75.82,
+        "num_columns": 19
+      },
+      {
+        "month": "2024-03",
+        "filename": "yellow_tripdata_2024-03.parquet",
+        "row_count": 3582628,
+        "compressed_bytes": 60078280,
+        "compressed_mb": 57.3,
+        "uncompressed_bytes": 94843368,
+        "uncompressed_mb": 90.45,
+        "num_columns": 19
+      }
+    ]
+  },
+  "schema_consistency": {
+    "exact_identical": true,
+    "case_differences": [],
+    "type_differences": []
+  },
+  "yellow_taxi_schema": [
+    {
+      "name": "VendorID",
+      "spark_type": "int",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "2",
+        "1",
+        "6"
+      ]
+    },
+    {
+      "name": "tpep_pickup_datetime",
+      "spark_type": "timestamp_ntz",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "2024-01-01 00:57:55",
+        "2024-01-01 00:03:00",
+        "2024-01-01 00:17:06"
+      ]
+    },
+    {
+      "name": "tpep_dropoff_datetime",
+      "spark_type": "timestamp_ntz",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "2024-01-01 01:17:43",
+        "2024-01-01 00:09:36",
+        "2024-01-01 00:35:01"
+      ]
+    },
+    {
+      "name": "passenger_count",
+      "spark_type": "bigint",
+      "nullable": true,
+      "null_count": 751962,
+      "null_pct": 7.87,
+      "sample_values": [
+        "1",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "name": "trip_distance",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "1.72",
+        "1.80",
+        "4.70"
+      ]
+    },
+    {
+      "name": "RatecodeID",
+      "spark_type": "bigint",
+      "nullable": true,
+      "null_count": 751962,
+      "null_pct": 7.87,
+      "sample_values": [
+        "1",
+        "5",
+        "2"
+      ]
+    },
+    {
+      "name": "store_and_fwd_flag",
+      "spark_type": "string",
+      "nullable": true,
+      "null_count": 751962,
+      "null_pct": 7.87,
+      "sample_values": [
+        "N",
+        "Y"
+      ]
+    },
+    {
+      "name": "PULocationID",
+      "spark_type": "int",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "186",
+        "140",
+        "236"
+      ]
+    },
+    {
+      "name": "DOLocationID",
+      "spark_type": "int",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "79",
+        "236",
+        "211"
+      ]
+    },
+    {
+      "name": "payment_type",
+      "spark_type": "bigint",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "2",
+        "1",
+        "4"
+      ]
+    },
+    {
+      "name": "fare_amount",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "17.70",
+        "10.00",
+        "23.30"
+      ]
+    },
+    {
+      "name": "extra",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "1.00",
+        "3.50",
+        "6.00"
+      ]
+    },
+    {
+      "name": "mta_tax",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "0.50",
+        "0.00",
+        "-0.50"
+      ]
+    },
+    {
+      "name": "tip_amount",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "0.00",
+        "3.75",
+        "3.00"
+      ]
+    },
+    {
+      "name": "tolls_amount",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "0.00",
+        "6.94",
+        "12.75"
+      ]
+    },
+    {
+      "name": "improvement_surcharge",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "1.00",
+        "-1.00",
+        "0.00"
+      ]
+    },
+    {
+      "name": "total_amount",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 0,
+      "null_pct": 0.0,
+      "sample_values": [
+        "22.70",
+        "18.75",
+        "31.30"
+      ]
+    },
+    {
+      "name": "congestion_surcharge",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 751962,
+      "null_pct": 7.87,
+      "sample_values": [
+        "2.50",
+        "0.00",
+        "-2.50"
+      ]
+    },
+    {
+      "name": "Airport_fee",
+      "spark_type": "double",
+      "nullable": true,
+      "null_count": 751962,
+      "null_pct": 7.87,
+      "sample_values": [
+        "0.00",
+        "1.75",
+        "-1.75"
+      ]
+    }
+  ],
+  "temporal_bounds": {
+    "min_pickup_datetime": "2002-12-31 22:17:10",
+    "max_pickup_datetime": "2024-04-01 00:34:55",
+    "min_dropoff_datetime": "2002-12-31 22:42:24",
+    "max_dropoff_datetime": "2024-04-02 18:08:46",
+    "pickup_before_2024_q1": 19,
+    "pickup_after_2024_q1": 2,
+    "total_pickup_outside_q1": 21
+  },
+  "veracity_preliminary_counts": {
+    "fare_amount_le_0": 139596,
+    "fare_amount_gt_500": 117,
+    "total_amount_le_0": 117187,
+    "total_amount_gt_600": 81,
+    "trip_distance_le_0": 215764,
+    "trip_distance_gt_100": 252,
+    "passenger_count_eq_0": 105931,
+    "passenger_count_lt_0": 0,
+    "passenger_count_gt_6": 99,
+    "tip_amount_lt_0": 330,
+    "dropoff_le_pickup": 2801,
+    "duration_lt_1min": 106723,
+    "duration_gt_180min": 6103,
+    "ratecode_invalid": 96699,
+    "full_duplicate_audit_note": "Full-row deduplication requires shuffle and is executed in Stage 5 (clean_taxi_data.py)."
+  },
+  "payment_type_distribution": [
+    {
+      "payment_type": 1,
+      "trip_count": 7258158,
+      "pct": 75.9636,
+      "avg_tip": 4.2096,
+      "zero_tip_count": 372929,
+      "positive_tip_count": 6885157
+    },
+    {
+      "payment_type": 2,
+      "trip_count": 1330105,
+      "pct": 13.9208,
+      "avg_tip": 0.0022,
+      "zero_tip_count": 1329694,
+      "positive_tip_count": 411
+    },
+    {
+      "payment_type": 0,
+      "trip_count": 751962,
+      "pct": 7.87,
+      "avg_tip": 0.9169,
+      "zero_tip_count": 599083,
+      "positive_tip_count": 152879
+    },
+    {
+      "payment_type": 4,
+      "trip_count": 152587,
+      "pct": 1.597,
+      "avg_tip": 0.0471,
+      "zero_tip_count": 151266,
+      "positive_tip_count": 1227
+    },
+    {
+      "payment_type": 3,
+      "trip_count": 61966,
+      "pct": 0.6485,
+      "avg_tip": 0.0124,
+      "zero_tip_count": 61515,
+      "positive_tip_count": 287
+    }
+  ],
+  "taxi_zone_lookup": {
+    "filename": "taxi_zone_lookup.csv",
+    "size_bytes": 12331,
+    "size_mb": 0.0118,
+    "row_count": 265,
+    "num_columns": 4,
+    "schema": [
+      {
+        "name": "LocationID",
+        "spark_type": "int",
+        "nullable": true,
+        "null_count": 0,
+        "sample_values": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "name": "Borough",
+        "spark_type": "string",
+        "nullable": true,
+        "null_count": 0,
+        "sample_values": [
+          "EWR",
+          "Queens",
+          "Bronx"
+        ]
+      },
+      {
+        "name": "Zone",
+        "spark_type": "string",
+        "nullable": true,
+        "null_count": 0,
+        "sample_values": [
+          "Newark Airport",
+          "Jamaica Bay",
+          "Allerton/Pelham Gardens"
+        ]
+      },
+      {
+        "name": "service_zone",
+        "spark_type": "string",
+        "nullable": true,
+        "null_count": 0,
+        "sample_values": [
+          "EWR",
+          "Boro Zone",
+          "Yellow Zone"
+        ]
+      }
+    ],
+    "borough_counts": [
+      {
+        "Borough": "Manhattan",
+        "zone_count": 69
+      },
+      {
+        "Borough": "Queens",
+        "zone_count": 69
+      },
+      {
+        "Borough": "Brooklyn",
+        "zone_count": 61
+      },
+      {
+        "Borough": "Bronx",
+        "zone_count": 43
+      },
+      {
+        "Borough": "Staten Island",
+        "zone_count": 20
+      },
+      {
+        "Borough": "EWR",
+        "zone_count": 1
+      },
+      {
+        "Borough": "N/A",
+        "zone_count": 1
+      },
+      {
+        "Borough": "Unknown",
+        "zone_count": 1
+      }
+    ],
+    "unknown_or_na_rows": 2,
+    "sample_rows": [
+      {
+        "LocationID": 1,
+        "Borough": "EWR",
+        "Zone": "Newark Airport",
+        "service_zone": "EWR"
+      },
+      {
+        "LocationID": 2,
+        "Borough": "Queens",
+        "Zone": "Jamaica Bay",
+        "service_zone": "Boro Zone"
+      },
+      {
+        "LocationID": 3,
+        "Borough": "Bronx",
+        "Zone": "Allerton/Pelham Gardens",
+        "service_zone": "Boro Zone"
+      },
+      {
+        "LocationID": 4,
+        "Borough": "Manhattan",
+        "Zone": "Alphabet City",
+        "service_zone": "Yellow Zone"
+      },
+      {
+        "LocationID": 5,
+        "Borough": "Staten Island",
+        "Zone": "Arden Heights",
+        "service_zone": "Boro Zone"
+      }
+    ]
+  }
+}

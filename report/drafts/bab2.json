@@ -1,0 +1,313 @@
+{
+  "metadata": {
+    "stage": 2,
+    "chapter": "Bab 2",
+    "title": "Bab 2. Identifikasi Data (Tahap 2)",
+    "status": "complete",
+    "source_metrics": [
+      "outputs/metrics/stage2_raw_profile.json",
+      "outputs/metrics/stage3_acquisition_log.json"
+    ]
+  },
+  "section_2_1_sumber_data": {
+    "heading": "2.1 Sumber Data",
+    "intro": "Identifikasi sumber data utama dan tabel referensi spasial yang digunakan pada proyek ini disajikan pada tabel profil sumber data berikut.",
+    "columns": [
+      "Aspek",
+      "Keterangan"
+    ],
+    "rows": [
+      {
+        "aspek": "Nama dataset",
+        "keterangan": "NYC Yellow Taxi Trip Records (Kuartal 1 Tahun 2024: Januari, Februari, Maret 2024) dan Taxi Zone Lookup Table"
+      },
+      {
+        "aspek": "Penyedia dan tautan",
+        "keterangan": "New York City Taxi and Limousine Commission (NYC TLC) — https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page (berkas Parquet bulanan & CSV lookup resmi melalui CloudFront TLC)"
+      },
+      {
+        "aspek": "Lisensi dan ketentuan penggunaan",
+        "keterangan": "NYC Open Data Terms of Use (Public Domain / Terbuka untuk penggunaan publik, riset, dan analitik tanpa informasi identitas pribadi)"
+      },
+      {
+        "aspek": "Rentang waktu dan cakupan",
+        "keterangan": "Kuartal 1 Tahun 2024 (1 Januari 2024 – 31 Maret 2024; catatan mentah mengandung 21 baris timestamp di luar Q1 2024 dengan rentang 2002-12-31 22:17:10 hingga 2024-04-01 00:34:55), mencakup 5 Borough di New York City serta Newark Liberty International Airport (EWR) pada 265 zona TLC"
+      },
+      {
+        "aspek": "Format",
+        "keterangan": "Apache Parquet (kompresi ZSTD) untuk data transaksi perjalanan bulanan dan CSV (UTF-8) untuk tabel referensi zona taksi"
+      },
+      {
+        "aspek": "Struktur",
+        "keterangan": "Terstruktur (tabular relasional dengan skema konsisten: 19 kolom pada tabel fakta perjalanan dan 4 kolom pada tabel lookup zona)"
+      }
+    ]
+  },
+  "section_2_2_bukti_5v": {
+    "heading": "2.2 Bukti Karakteristik 5V",
+    "intro": "Berdasarkan hasil profiling langsung menggunakan PySpark 4.3.0 terhadap seluruh berkas mentah di data/raw/, kelima karakteristik Big Data (5V) pada dataset terbukti sebagai berikut.",
+    "columns": [
+      "V",
+      "Bukti pada Dataset",
+      "Memenuhi"
+    ],
+    "rows": [
+      {
+        "v": "Volume",
+        "bukti": "Jumlah baris perjalanan: 9.554.778 baris (Januari: 2.964.624; Februari: 3.007.526; Maret: 3.582.628) ditambah 265 baris Taxi Zone Lookup; ukuran berkas Parquet terkompresi ZSTD: 152,96 MB (160.389.205 byte) atau setara 241,45 MB tidak terkompresi (rasio kompresi 1,58x). Volume baris melampaui syarat minimal 500.000 baris sebesar 19,11 kali lipat.",
+        "memenuhi": "Ya"
+      },
+      {
+        "v": "Velocity",
+        "bukti": "Data dihasilkan secara kontinu oleh ribuan unit argometer Yellow Taxi di New York City dan dipublikasikan oleh NYC TLC dalam mode batch bulanan (setiap bulan bertambah ~2,96–3,58 juta transaksi pada Q1 2024).",
+        "memenuhi": "Ya (Batch)"
+      },
+      {
+        "v": "Variety",
+        "bukti": "Terdiri atas 19 atribut pada tabel perjalanan dan 4 atribut pada tabel lookup (total 23 kolom antar-entitas) dengan tipe data beragam: bilangan bulat (int, bigint untuk ID, jumlah penumpang, tipe tarif/pembayaran), bilangan desimal (double untuk jarak, tarif, tol, pajak, biaya tambahan, tip), string kategorikal (store_and_fwd_flag, Borough, Zone, service_zone), serta stempel waktu (timestamp_ntz).",
+        "memenuhi": "Ya"
+      },
+      {
+        "v": "Veracity",
+        "bukti": "Ditemukan masalah kualitas data nyata: (1) tepat 751.962 baris (7,87%) bernilai NULL pada 5 kolom (passenger_count, RatecodeID, store_and_fwd_flag, congestion_surcharge, Airport_fee) yang berkorespondensi dengan payment_type = 0; (2) 21 baris pickup di luar Q1 2024 (mulai 2002-12-31 hingga 2024-04-01); (3) anomali numerik & temporal berupa fare_amount <= 0 (139.596 baris), fare_amount > 500 (117), total_amount <= 0 (117.187), trip_distance <= 0 (215.764), trip_distance > 100 mil (252), passenger_count = 0 (105.931) atau > 6 (99), tip_amount < 0 (330), dropoff <= pickup (2.801), durasi < 1 menit (106.723), durasi > 180 menit (6.103), dan RatecodeID tidak valid (96.699); serta (4) aturan domain bahwa tip pada transaksi tunai (payment_type = 2, 1.330.105 baris) hampir seluruhnya 0 (1.329.694 baris bernilai 0). Audit duplikasi baris penuh dijadwalkan pada Tahap 5.",
+        "memenuhi": "Ya"
+      },
+      {
+        "v": "Value",
+        "bukti": "Mendukung pengambilan keputusan operasional dan kebijakan transportasi perkotaan: optimasi penempatan armada per jam dan zona penjemputan, identifikasi dampak kemacetan terhadap tarif efektif per mil, pemodelan prediktif total tarif, transparansi struktur biaya bandara vs non-bandara, serta analisis faktor pemberian tip kartu kredit.",
+        "memenuhi": "Ya"
+      }
+    ]
+  },
+  "section_2_3_data_dictionary": {
+    "heading": "2.3 Data Dictionary Awal",
+    "intro": "Seluruh atribut pada tabel transaksi perjalanan Yellow Taxi (19 kolom) dan tabel referensi Taxi Zone Lookup (4 kolom) didokumentasikan berdasarkan spesifikasi resmi NYC TLC [1] dan hasil profiling skema PySpark.",
+    "columns": [
+      "Nama Kolom",
+      "Tipe Data",
+      "Deskripsi",
+      "Contoh Nilai"
+    ],
+    "yellow_taxi_columns": [
+      {
+        "nama_kolom": "VendorID",
+        "tipe_data": "int",
+        "deskripsi": "Kode penyedia layanan TPEP yang merekam data perjalanan (1 = Creative Mobile Technologies, 2 = VeriFone Inc., 6 = Myle Technologies).",
+        "contoh_nilai": "2, 1, 6"
+      },
+      {
+        "nama_kolom": "tpep_pickup_datetime",
+        "tipe_data": "timestamp_ntz",
+        "deskripsi": "Tanggal dan waktu saat argometer diaktifkan (waktu penjemputan penumpang, zona waktu lokal New York tanpa offset eksplisit).",
+        "contoh_nilai": "2024-01-01 00:57:55, 2024-01-01 00:03:00, 2024-01-01 00:17:06"
+      },
+      {
+        "nama_kolom": "tpep_dropoff_datetime",
+        "tipe_data": "timestamp_ntz",
+        "deskripsi": "Tanggal dan waktu saat argometer dimatikan (waktu penurunan penumpang).",
+        "contoh_nilai": "2024-01-01 01:17:43, 2024-01-01 00:09:36, 2024-01-01 00:35:01"
+      },
+      {
+        "nama_kolom": "passenger_count",
+        "tipe_data": "bigint",
+        "deskripsi": "Jumlah penumpang dalam kendaraan yang diinput pengemudi (mengandung 751.962 nilai NULL / 7,87%).",
+        "contoh_nilai": "1, 2, 0"
+      },
+      {
+        "nama_kolom": "trip_distance",
+        "tipe_data": "double",
+        "deskripsi": "Jarak tempuh perjalanan yang tercatat oleh argometer dalam satuan mil.",
+        "contoh_nilai": "1.72, 1.80, 4.70"
+      },
+      {
+        "nama_kolom": "RatecodeID",
+        "tipe_data": "bigint",
+        "deskripsi": "Kode tarif akhir yang berlaku (1 = Standard rate, 2 = JFK, 3 = Newark, 4 = Nassau/Westchester, 5 = Negotiated fare, 6 = Group ride, 99 = tidak valid/tidak diketahui).",
+        "contoh_nilai": "1, 5, 2"
+      },
+      {
+        "nama_kolom": "store_and_fwd_flag",
+        "tipe_data": "string",
+        "deskripsi": "Penanda apakah catatan perjalanan disimpan di memori kendaraan sebelum dikirim ke server (Y = store and forward, N = tidak).",
+        "contoh_nilai": "N, Y"
+      },
+      {
+        "nama_kolom": "PULocationID",
+        "tipe_data": "int",
+        "deskripsi": "ID zona TLC tempat penumpang dijemput (kunci penghubung ke LocationID pada taxi_zone_lookup).",
+        "contoh_nilai": "186, 140, 236"
+      },
+      {
+        "nama_kolom": "DOLocationID",
+        "tipe_data": "int",
+        "deskripsi": "ID zona TLC tempat penumpang diturunkan (kunci penghubung ke LocationID pada taxi_zone_lookup).",
+        "contoh_nilai": "79, 236, 211"
+      },
+      {
+        "nama_kolom": "payment_type",
+        "tipe_data": "bigint",
+        "deskripsi": "Kode metode pembayaran penumpang (0 = Flex Fare/belum terpetakan, 1 = Credit card, 2 = Cash, 3 = No charge, 4 = Dispute, 5 = Unknown, 6 = Voided).",
+        "contoh_nilai": "2, 1, 4"
+      },
+      {
+        "nama_kolom": "fare_amount",
+        "tipe_data": "double",
+        "deskripsi": "Tarif dasar argo berdasarkan waktu dan jarak tempuh dalam dolar AS (USD).",
+        "contoh_nilai": "17.70, 10.00, 23.30"
+      },
+      {
+        "nama_kolom": "extra",
+        "tipe_data": "double",
+        "deskripsi": "Biaya tambahan di luar argo dasar seperti biaya jam sibuk atau operasional malam hari (USD).",
+        "contoh_nilai": "1.00, 3.50, 6.00"
+      },
+      {
+        "nama_kolom": "mta_tax",
+        "tipe_data": "double",
+        "deskripsi": "Pajak Metropolitan Transportation Authority sebesar $0,50 yang dipicu otomatis sesuai kode tarif (USD).",
+        "contoh_nilai": "0.50, 0.00, -0.50"
+      },
+      {
+        "nama_kolom": "tip_amount",
+        "tipe_data": "double",
+        "deskripsi": "Nominal tip dalam USD; tercatat otomatis untuk pembayaran kartu kredit (payment_type = 1), sedangkan tip tunai tidak terekam oleh sistem.",
+        "contoh_nilai": "0.00, 3.75, 3.00"
+      },
+      {
+        "nama_kolom": "tolls_amount",
+        "tipe_data": "double",
+        "deskripsi": "Total biaya jalan tol yang dibayarkan selama perjalanan dalam USD.",
+        "contoh_nilai": "0.00, 6.94, 12.75"
+      },
+      {
+        "nama_kolom": "improvement_surcharge",
+        "tipe_data": "double",
+        "deskripsi": "Biaya tambahan peningkatan layanan taksi sebesar $1,00 per perjalanan sejak penyesuaian tarif TLC (USD).",
+        "contoh_nilai": "1.00, -1.00, 0.00"
+      },
+      {
+        "nama_kolom": "total_amount",
+        "tipe_data": "double",
+        "deskripsi": "Total tagihan yang dikenakan kepada penumpang dalam USD (tidak mencakup tip tunai).",
+        "contoh_nilai": "22.70, 18.75, 31.30"
+      },
+      {
+        "nama_kolom": "congestion_surcharge",
+        "tipe_data": "double",
+        "deskripsi": "Biaya tambahan kemacetan New York State untuk perjalanan yang melintasi zona selatan 96th Street Manhattan (USD; 7,87% NULL).",
+        "contoh_nilai": "2.50, 0.00, -2.50"
+      },
+      {
+        "nama_kolom": "Airport_fee",
+        "tipe_data": "double",
+        "deskripsi": "Biaya tambahan bandara sebesar $1,75 khusus penjemputan di Bandara LaGuardia (LGA) dan John F. Kennedy (JFK) (USD; 7,87% NULL).",
+        "contoh_nilai": "0.00, 1.75, -1.75"
+      }
+    ],
+    "taxi_zone_lookup_columns": [
+      {
+        "nama_kolom": "LocationID",
+        "tipe_data": "int",
+        "deskripsi": "Pengidentifikasi unik zona taksi NYC TLC (1–265) yang berelasi dengan PULocationID dan DOLocationID.",
+        "contoh_nilai": "1, 2, 3"
+      },
+      {
+        "nama_kolom": "Borough",
+        "tipe_data": "string",
+        "deskripsi": "Nama wilayah administratif kota New York (Manhattan, Queens, Brooklyn, Bronx, Staten Island), EWR (Newark Airport), atau Unknown/N/A.",
+        "contoh_nilai": "EWR, Queens, Bronx"
+      },
+      {
+        "nama_kolom": "Zone",
+        "tipe_data": "string",
+        "deskripsi": "Nama spesifik lingkungan atau kawasan penjemputan/penurunan taksi.",
+        "contoh_nilai": "Newark Airport, Jamaica Bay, Allerton/Pelham Gardens"
+      },
+      {
+        "nama_kolom": "service_zone",
+        "tipe_data": "string",
+        "deskripsi": "Kategori zona layanan regulasi TLC (Yellow Zone, Boro Zone, Airports, EWR, atau N/A).",
+        "contoh_nilai": "EWR, Boro Zone, Yellow Zone"
+      }
+    ]
+  },
+  "section_2_4_aspek_legal_etika": {
+    "heading": "2.4 Aspek Legal dan Etika",
+    "paragraphs": [
+      "Secara legal, seluruh berkas perjalanan dan tabel zona dirilis secara terbuka oleh pemerintah Kota New York melalui NYC Taxi and Limousine Commission (TLC) di bawah ketentuan NYC Open Data Terms of Use [1]. Dataset ini tersedia secara gratis untuk kepentingan riset akademik, analitik mobilitas perkotaan, dan publikasi hasil analisis selama atribusi sumber ke NYC TLC dicantumkan dengan benar dan data tidak disalahgunakan untuk klaim sertifikasi resmi.",
+      "Dari sisi privasi dan anonimisasi, dataset NYC Yellow Taxi Q1 2024 tidak memuat satu pun atribut Personally Identifiable Information (PII) seperti nama penumpang, nomor telepon, identitas pengemudi (hack license), nomor medali kendaraan, nomor pelat, maupun rincian kartu pembayaran. Selain itu, sejak pertengahan 2016 NYC TLC menggantikan koordinat GPS lintang-bujur presisi dengan agregasi spasial tingkat Taxi Zone (PULocationID dan DOLocationID pada 265 zona) sehingga pelacakan alamat rumah atau titik spesifik individu tidak dapat direkonstruksi ulang.",
+      "Secara etika analitik, penggunaan data wajib menghindari bias interpretasi akibat keterbatasan teknis pencatatan argo. Pertama, analisis pemberian tip tidak boleh menyimpulkan bahwa penumpang tunai tidak memberi tip, karena tip tunai secara sistem tidak dicatat pada kolom tip_amount (terbukti 1.329.694 dari 1.330.105 transaksi tunai bernilai 0). Kedua, rekomendasi spasial maupun pemodelan tarif harus disajikan secara objektif tanpa mendorong diskriminasi layanan terhadap wilayah berpermintaan rendah atau kelompok pengguna tertentu."
+    ]
+  },
+  "summary_veracity_table": {
+    "title": "Ringkasan Temuan Awal Kualitas Data (Veracity Profiling Tahap 2)",
+    "columns": [
+      "Kategori Temuan",
+      "Indikator / Kondisi",
+      "Jumlah Baris",
+      "Persentase dari 9.554.778"
+    ],
+    "rows": [
+      {
+        "kategori": "Kelengkapan (NULL)",
+        "indikator": "NULL serentak pada passenger_count, RatecodeID, store_and_fwd_flag, congestion_surcharge, Airport_fee (payment_type = 0)",
+        "jumlah_baris": 751962,
+        "persentase": "7,8700%"
+      },
+      {
+        "kategori": "Cakupan Temporal",
+        "indikator": "tpep_pickup_datetime di luar Q1 2024 (19 sebelum 1 Jan 2024 + 2 setelah 31 Mar 2024)",
+        "jumlah_baris": 21,
+        "persentase": "0,0002%"
+      },
+      {
+        "kategori": "Konsistensi Waktu",
+        "indikator": "tpep_dropoff_datetime <= tpep_pickup_datetime",
+        "jumlah_baris": 2801,
+        "persentase": "0,0293%"
+      },
+      {
+        "kategori": "Konsistensi Durasi",
+        "indikator": "Durasi perjalanan < 1 menit (dengan dropoff > pickup)",
+        "jumlah_baris": 106723,
+        "persentase": "1,1170%"
+      },
+      {
+        "kategori": "Konsistensi Durasi",
+        "indikator": "Durasi perjalanan > 180 menit (> 3 jam)",
+        "jumlah_baris": 6103,
+        "persentase": "0,0639%"
+      },
+      {
+        "kategori": "Validitas Tarif",
+        "indikator": "fare_amount <= 0 atau fare_amount > 500",
+        "jumlah_baris": 139713,
+        "persentase": "1,4622%"
+      },
+      {
+        "kategori": "Validitas Total Bayar",
+        "indikator": "total_amount <= 0 atau total_amount > 600",
+        "jumlah_baris": 117268,
+        "persentase": "1,2273%"
+      },
+      {
+        "kategori": "Validitas Jarak",
+        "indikator": "trip_distance <= 0 atau trip_distance > 100 mil",
+        "jumlah_baris": 216016,
+        "persentase": "2,2608%"
+      },
+      {
+        "kategori": "Validitas Penumpang",
+        "indikator": "passenger_count = 0 (105.931) atau > 6 (99)",
+        "jumlah_baris": 106030,
+        "persentase": "1,1097%"
+      },
+      {
+        "kategori": "Validitas Tip & Ratecode",
+        "indikator": "tip_amount < 0 (330); RatecodeID di luar 1–6 (96.699)",
+        "jumlah_baris": 97029,
+        "persentase": "1,0155%"
+      }
+    ]
+  }
+}

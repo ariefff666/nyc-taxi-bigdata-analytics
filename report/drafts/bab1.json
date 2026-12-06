@@ -3,12 +3,14 @@
     "stage": 1,
     "chapter": "Bab 1",
     "title": "Bab 1. Evaluasi Kasus dan Definisi Masalah (Tahap 1)",
-    "status": "draft_complete_pending_stage2_volume_sync",
-    "sync_after_stage2": [
-      "exact_raw_row_count",
-      "exact_raw_parquet_size_mb",
-      "exact_estimated_uncompressed_size_mb"
-    ],
+    "status": "synced_with_stage2_raw_profile",
+    "synced_metrics": {
+      "exact_raw_row_count": 9554778,
+      "exact_lookup_row_count": 265,
+      "exact_raw_parquet_size_mb": 152.96,
+      "exact_estimated_uncompressed_size_mb": 241.45,
+      "multiple_over_500k_min": 19.11
+    },
     "project_title": "Analisis Pola Mobilitas Perkotaan, Dinamika Tarif, dan Perilaku Pemberian Tip pada NYC Yellow Taxi Trip Records Menggunakan Arsitektur Hibrida PySpark, Google BigQuery, dan Streamlit",
     "author": "Muhammad Arief Pratama",
     "nim": "09021182328020",
@@ -19,10 +21,10 @@
     "paragraphs": [
       "Sistem transportasi perkotaan di kota metropolitan padat seperti New York City menghasilkan jutaan jejak perjalanan harian yang merekam dinamika mobilitas warga, distribusi spasial permintaan, serta tekanan kemacetan di berbagai koridor jalan. Kajian eksplorasi data spasial-temporal berskala besar menunjukkan bahwa catatan perjalanan taksi merupakan sensor mobilitas perkotaan yang bernilai tinggi untuk memahami ritme aktivitas ekonomi, keterhubungan antarzona, dan anomali lalu lintas perkotaan secara objektif [2].",
       "New York City Taxi and Limousine Commission (NYC TLC) mempublikasikan catatan perjalanan resmi Yellow Taxi secara terbuka dalam format Apache Parquet [1]. Pada cakupan Kuartal 1 Tahun 2024 (Januari–Maret 2024) yang dipadukan dengan tabel referensi Taxi Zone Lookup, setiap rekaman memuat atribut waktu penjemputan dan penurunan penumpang, jarak tempuh, lokasi zona asal-tujuan, jumlah penumpang, rincian tarif dasar, tol, biaya kemacetan, biaya bandara, metode pembayaran, serta nominal tip. Kompleksitas struktur tarif dan perbedaan karakteristik antara rute perkotaan dan rute bandara menuntut analisis diagnostik yang cermat—termasuk penanganan aturan domain bahwa nominal tip otomatis hanya tercatat untuk pembayaran kartu kredit (payment_type = 1), sedangkan pembayaran tunai (payment_type = 2) tidak merekam tip dalam sistem argometer [1].",
-      "Dari sudut pandang operasional dan tata kelola armada, ketimpangan antara permintaan dan ketersediaan armada pada jam sibuk maupun akhir pekan, turunnya kecepatan efektif akibat kemacetan terhadap rasio tarif per mil, serta konsentrasi rute Origin-Destination antar-Borough sering kali sulit diidentifikasi secara presisi tanpa pengolahan data berskala besar. Berdasarkan estimasi awal sebelum proses akuisisi dan profiling dilakukan, gabungan catatan perjalanan Q1 2024 diperkirakan mencapai sekitar 9,5 juta baris (angka volume, ukuran berkas, dan proporsi nilai kosong eksak akan diverifikasi serta disinkronkan secara otomatis pada Tahap 2). Skala jutaan baris ini melampaui batas lembar kerja perangkat lunak konvensional seperti Microsoft Excel [6] dan rawan memicu kendala memori pada pemrosesan tunggal di mesin lokal.",
+      "Dari sudut pandang operasional dan tata kelola armada, ketimpangan antara permintaan dan ketersediaan armada pada jam sibuk maupun akhir pekan, turunnya kecepatan efektif akibat kemacetan terhadap rasio tarif per mil, serta konsentrasi rute Origin-Destination antar-Borough sering kali sulit diidentifikasi secara presisi tanpa pengolahan data berskala besar. Berdasarkan hasil profiling pada Tahap 2 terhadap tiga berkas bulanan Q1 2024, total volume mencapai 9.554.778 baris catatan perjalanan (152,96 MB dalam format Apache Parquet terkompresi ZSTD atau 241,45 MB tidak terkompresi) ditambah 265 baris referensi Taxi Zone Lookup. Skala hampir sepuluh juta baris ini melampaui batas lembar kerja perangkat lunak konvensional seperti Microsoft Excel [6] dan rawan memicu kendala memori pada pemrosesan tunggal di mesin lokal.",
       "Untuk menjawab tantangan tersebut secara sistematis, terukur, dan sepenuhnya reproducible, proyek ini mengadopsi sembilan tahap Siklus Analitik Big Data [3] dengan arsitektur hibrida Jalur C tanpa biaya infrastruktur (Rp 0): Apache Spark/PySpark [4] untuk validasi dan pembersihan terdistribusi di atas berkas Apache Parquet [1], Google BigQuery Sandbox [5] dengan skema partisi serta clustering untuk analitik SQL dan pengujian efisiensi pemindaian byte, PySpark MLlib untuk pemodelan prediksi tarif, serta Streamlit dan Plotly sebagai dashboard interaktif publik."
     ],
-    "rumusan_masalah": "Bagaimana merancang dan mengeksekusi pipeline analitik Big Data end-to-end yang reproducible di atas NYC Yellow Taxi Trip Records Kuartal 1 Tahun 2024 (estimasi awal ~9,5 juta baris, diverifikasi eksak pada Tahap 2) untuk memetakan pola mobilitas spasial-temporal, mendiagnosis determinan tarif efektif per mil dan persentase tip kartu kredit, mengidentifikasi rute Origin-Destination dominan serta tren harian, dan mengevaluasi akurasi model prediksi total tarif pada infrastruktur gratis?"
+    "rumusan_masalah": "Bagaimana merancang dan mengeksekusi pipeline analitik Big Data end-to-end yang reproducible di atas 9.554.778 baris catatan perjalanan NYC Yellow Taxi Kuartal 1 Tahun 2024 untuk memetakan pola mobilitas spasial-temporal, mendiagnosis determinan tarif efektif per mil dan persentase tip kartu kredit, mengidentifikasi rute Origin-Destination dominan serta tren harian, dan mengevaluasi akurasi model prediksi total tarif pada infrastruktur gratis?"
   },
   "section_1_2_pertanyaan_dan_indikator": {
     "heading": "1.2 Pertanyaan Analisis dan Indikator",
@@ -107,11 +109,11 @@
     "rows": [
       {
         "pertimbangan": "Ukuran data dan laju pertumbuhan",
-        "penjelasan": "Cakupan Q1 2024 (tiga berkas bulanan Yellow Taxi dan tabel Taxi Zone Lookup) diperkirakan secara awal berjumlah sekitar 9,5 juta baris transaksi—melampaui batas minimal proyek 500.000 baris lebih dari 18 kali lipat (angka eksak akan dikonfirmasi pada Tahap 2). Selain itu, NYC TLC merilis pembaruan berkala setiap bulan sehingga akumulasi historis tahunan tumbuh hingga puluhan juta rekaman."
+        "penjelasan": "Cakupan Q1 2024 terdiri atas 9.554.778 baris transaksi perjalanan (152,96 MB terkompresi Parquet ZSTD; 241,45 MB tidak terkompresi) ditambah 265 baris Taxi Zone Lookup—melampaui syarat minimal proyek 500.000 baris sebesar 19,11 kali lipat. Selain itu, NYC TLC merilis pembaruan berkala setiap bulan (~2,96–3,58 juta baris/bulan pada Q1 2024) sehingga akumulasi historis tahunan tumbuh hingga puluhan juta rekaman."
       },
       {
         "pertimbangan": "Keterbatasan alat konvensional",
-        "penjelasan": "Microsoft Excel memiliki batas keras 1.048.576 baris dan 16.384 kolom per lembar kerja [6], sehingga satu berkas bulanan pun tidak dapat dibuka utuh tanpa pemecahan manual yang merusak integritas analisis. Sementara itu, pemrosesan Pandas single-thread berbasis RAM pada jutaan baris dan 19+ kolom saat operasi JOIN, deduplikasi, dan agregasi berisiko memicu lonjakan memori bergiga-bita dan kegagalan Out-of-Memory (OOM) pada laptop standar."
+        "penjelasan": "Microsoft Excel memiliki batas keras 1.048.576 baris dan 16.384 kolom per lembar kerja [6], sehingga satu berkas bulanan (2,96–3,58 juta baris) pun tidak dapat dibuka utuh tanpa pemecahan manual yang merusak integritas analisis. Sementara itu, pemrosesan Pandas single-thread berbasis RAM pada 9,55 juta baris dan 19+ kolom saat operasi JOIN, deduplikasi, dan agregasi berisiko memicu lonjakan memori bergiga-bita dan kegagalan Out-of-Memory (OOM) pada laptop standar."
       },
       {
         "pertimbangan": "Manfaat platform yang dipilih",

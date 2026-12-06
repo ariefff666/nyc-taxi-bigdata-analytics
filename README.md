@@ -68,7 +68,7 @@ nyc-taxi-bigdata-analytics/
 | :--- | :--- | :--- |
 | **Fase 0** | Inisialisasi workspace, `.gitignore`, dependensi, `README.md`, & repo Git | Selesai |
 | **Fase 1** | Tahap 1 — Evaluasi Kasus & Definisi Masalah (Bab 1) | Selesai |
-| **Fase 2** | Tahap 2 — Identifikasi Data, Bukti 5V, & Data Dictionary Awal (Bab 2) | Menunggu |
+| **Fase 2** | Tahap 2 — Identifikasi Data, Bukti 5V, & Data Dictionary Awal (Bab 2) | Selesai |
 | **Fase 3** | Tahap 3 — Akuisisi Data & Penyaringan Awal (Bab 3) | Menunggu |
 | **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Menunggu |
 | **Fase 5** | Tahap 5 — Validasi & Pembersihan Data PySpark (Bab 5) | Menunggu |
@@ -93,4 +93,5 @@ nyc-taxi-bigdata-analytics/
 
 ## Lisensi & Atribusi Data
 
-Dataset bersumber dari **NYC Taxi and Limousine Commission (TLC)** Trip Record Data (`https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page`) di bawah ketentuan **NYC Open Data Terms of Use** (data publik terbuka untuk kepentingan analitik dan edukasi tanpa informasi identitas pribadi penumpang/pengemudi).
+- **Kode Sumber & Dokumentasi:** Seluruh skrip pipeline, dashboard, dan dokumentasi proyek di repository ini dilisensikan di bawah **MIT License** (lihat [LICENSE](LICENSE)).
+- **Dataset:** Dataset bersumber dari **NYC Taxi and Limousine Commission (TLC)** Trip Record Data (`https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page`) di bawah ketentuan **NYC Open Data Terms of Use** (data publik terbuka untuk kepentingan analitik dan edukasi tanpa informasi identitas pribadi penumpang/pengemudi).
