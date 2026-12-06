@@ -557,7 +557,7 @@ def build_cover_and_exec_summary(doc: Document, bab1: dict[str, Any], bab8: dict
         ["Project & Dataset BigQuery", "acefile-481917.nyc_taxi_dw (wilayah US, retensi Sandbox 60 hari s.d. 4 Feb 2027)"],
         ["Repository GitHub", bab8["metadata"]["repo_url"]],
         ["Dashboard Interaktif Publik", bab8["metadata"]["public_url"]],
-        ["Tanggal Pengumpulan", "13 Desember 2026"],
+        ["Tanggal Pengumpulan", "7 Desember 2026"],
     ]
     add_styled_table(
         doc,
@@ -1249,7 +1249,7 @@ def build_references_and_appendices(doc: Document, bab9: dict[str, Any]) -> None
     p_sig = doc.add_paragraph()
     p_sig.paragraph_format.space_before = Pt(8)
     p_sig.paragraph_format.space_after = Pt(6)
-    format_run(p_sig.add_run(f"Tanda tangan:   {lc['signature']}   |   Tanggal: 13 Desember 2026"), size=8.6, bold=True, color=RGB_NAVY)
+    format_run(p_sig.add_run(f"Tanda tangan:   {lc['signature']}   |   Tanggal: 7 Desember 2026"), size=8.6, bold=True, color=RGB_NAVY)
 
     ld = bab9["lampiran_d_checklist"]
     add_sub_heading(doc, ld["heading"])

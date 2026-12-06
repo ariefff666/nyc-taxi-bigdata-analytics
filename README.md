@@ -9,7 +9,7 @@ Proyek Individu Mata Kuliah **Analisis Big Data** — mengikuti 9 Tahap Siklus A
 | **Nama & NIM** | Muhammad Arief Pratama (`09021182328020`) |
 | **Program Studi / Kelas** | Teknik Informatika / Kelas L1 Big Data |
 | **Dosen Pengampu** | Mukhlis Febriady |
-| **Tanggal Pengumpulan** | 13 Desember 2026 |
+| **Tanggal Pengumpulan** | 7 Desember 2026 |
 | **Jalur Teknologi** | Jalur C (Hibrida): PySpark + Apache Parquet + Google BigQuery Sandbox + Streamlit & Plotly |
 | **Dataset** | NYC Yellow Taxi Trip Records Q1 2024 (Jan–Mar 2024) + Taxi Zone Lookup (NYC TLC Public Data) |
 | **Tautan Dashboard** | [https://nyc-taxi-bigdata-analytics.streamlit.app/](https://nyc-taxi-bigdata-analytics.streamlit.app/) |
