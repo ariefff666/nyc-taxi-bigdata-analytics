@@ -117,7 +117,7 @@
       },
       {
         "pertimbangan": "Manfaat platform yang dipilih",
-        "penjelasan": "Pendekatan Jalur C (Hibrida) memanfaatkan format kolumnar Apache Parquet yang terkompresi dan efisien secara I/O [1]; PySpark untuk validasi, pembersihan, dan pemodelan MLlib secara paralel dengan lazy evaluation serta mekanisme spill-to-disk [4]; Google BigQuery Sandbox untuk eksekusi analitik SQL terkelola dengan partisi tanggal (PARTITION BY pickup_date) dan clustering (CLUSTER BY PUBorough, payment_type) guna memangkas byte terproses [5]; serta Streamlit dan Plotly untuk menyajikan visualisasi interaktif dari tabel agregasi ringkas."
+        "penjelasan": "Pendekatan Jalur C (Hibrida) memanfaatkan format kolumnar Apache Parquet yang terkompresi dan efisien secara I/O [1]; PySpark untuk validasi, pembersihan, dan pemodelan MLlib secara paralel dengan lazy evaluation serta mekanisme spill-to-disk [4]; Google BigQuery Sandbox untuk eksekusi analitik SQL terkelola dengan partisi harian (diimplementasikan menggunakan RANGE_BUCKET(pickup_day_of_year) untuk menyesuaikan kebijakan retensi 60 hari BigQuery Sandbox) dan clustering (CLUSTER BY PUBorough, payment_type) guna memangkas byte terproses [5]; serta Streamlit dan Plotly untuk menyajikan visualisasi interaktif dari tabel agregasi ringkas."
       },
       {
         "pertimbangan": "Biaya dan kelayakan (free tier, kuota)",

@@ -76,7 +76,7 @@ nyc-taxi-bigdata-analytics/
 | **Fase 7** | Tahap 7 — 8 Analisis BigQuery, Benchmark Optimasi & Model ML (Bab 7) | Selesai |
 | **Fase 8** | Tahap 8 — Dashboard Interaktif Streamlit & Plotly + Deploy Streamlit Cloud (Bab 8) | Selesai |
 | **Fase 9** | Tahap 9 — Insight, Ringkasan Eksekutif, Pustaka IEEE & Lampiran (Bab 9) | Selesai |
-| **Fase 10** | Pembuatan & Pemolesan Laporan Microsoft Word (`.docx`) dari Template | Menunggu |
+| **Fase 10** | Pembuatan & Pemolesan Laporan Microsoft Word (`.docx`) dari Template | Selesai |
 | **Fase 11** | Paket Presentasi (`blueprint_desain_slide_ppt.md`, `slide_beamer.tex`), `panduan_narasi_video_dan_presentasi.md`, & `viva_cheat_sheet.md` | Menunggu |
 
 ## Catatan Environment & Instalasi
