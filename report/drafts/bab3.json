@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "stage": 3,
+    "chapter": "Bab 3",
+    "title": "Bab 3. Akuisisi dan Penyaringan Data (Tahap 3)",
+    "status": "complete",
+    "source_metrics": [
+      "outputs/metrics/stage3_acquisition_log.json",
+      "outputs/metrics/stage3_filtering.json"
+    ]
+  },
+  "section_3_1_cara_akuisisi": {
+    "heading": "3.1 Cara Akuisisi",
+    "intro": "Proses pengumpulan dataset dilakukan secara otomatis dan dapat diulang (reproducible) melalui skrip Python terhadap tautan unduhan resmi NYC TLC. Ringkasan aspek akuisisi disajikan pada tabel berikut.",
+    "columns": [
+      "Aspek",
+      "Keterangan"
+    ],
+    "rows": [
+      {
+        "aspek": "Metode",
+        "keterangan": "Unduh terprogram melalui skrip Python reproducible (src/acquisition/download_data.py menggunakan HTTP streaming per 1 MiB, penulisan atomik via berkas sementara .part, penghitungan checksum SHA-256, serta pembacaan metadata footer Parquet melalui PyArrow)"
+      },
+      {
+        "aspek": "Tanggal akuisisi",
+        "keterangan": "6 Desember 2026 (21:01:14–21:01:24 WIB / 14:01:14–14:01:24 UTC)"
+      },
+      {
+        "aspek": "Jumlah dan ukuran berkas",
+        "keterangan": "4 berkas: 3 berkas Parquet bulanan Q1 2024 berjumlah 9.554.778 baris dengan total ukuran 152,96 MB terkompresi ZSTD (160.389.205 byte) atau 241,45 MB tidak terkompresi (rasio 1,58x) + 1 berkas referensi taxi_zone_lookup.csv berisi 265 baris berukuran 0,01 MB (12.331 byte); total keseluruhan 152,97 MB (160.401.536 byte)"
+      },
+      {
+        "aspek": "Lokasi data mentah",
+        "keterangan": "data/raw/ pada penyimpanan lokal (dipertahankan utuh/read-only tanpa modifikasi dan dikecualikan dari GitHub melalui .gitignore)"
+      }
+    ]
+  },
+  "section_3_2_log_akuisisi": {
+    "heading": "3.2 Log Akuisisi",
+    "intro": "Setiap langkah pengunduhan dan verifikasi integritas berkas dicatat otomatis ke outputs/metrics/stage3_acquisition_log.json sesuai urutan log berikut.",
+    "columns": [
+      "No",
+      "Langkah",
+      "Perintah atau Skrip",
+      "Hasil"
+    ],
+    "rows": [
+      {
+        "no": 1,
+        "langkah": "Menjalankan skrip akuisisi & verifikasi integritas berkas mentah",
+        "perintah_atau_skrip": "python src/acquisition/download_data.py",
+        "hasil": "HTTP 200 OK untuk seluruh 4 URL resmi NYC TLC CloudFront dalam total durasi unduh 12,75 detik; seluruh berkas tersimpan utuh di data/raw/."
+      },
+      {
+        "no": 2,
+        "langkah": "Akuisisi data Januari 2024",
+        "perintah_atau_skrip": "download_file(yellow_tripdata_2024-01.parquet)",
+        "hasil": "2.964.624 baris, 19 kolom, 3 row groups, 47,65 MB (ZSTD) / 75,19 MB uncompressed; durasi 4,228 dtk; SHA-256 c4d59da7bbc8...0510."
+      },
+      {
+        "no": 3,
+        "langkah": "Akuisisi data Februari 2024",
+        "perintah_atau_skrip": "download_file(yellow_tripdata_2024-02.parquet)",
+        "hasil": "3.007.526 baris, 19 kolom, 3 row groups, 48,02 MB (ZSTD) / 75,82 MB uncompressed; durasi 3,568 dtk; SHA-256 c76c43c18c6c...9f20."
+      },
+      {
+        "no": 4,
+        "langkah": "Akuisisi data Maret 2024",
+        "perintah_atau_skrip": "download_file(yellow_tripdata_2024-03.parquet)",
+        "hasil": "3.582.628 baris, 19 kolom, 4 row groups, 57,30 MB (ZSTD) / 90,45 MB uncompressed; durasi 4,892 dtk; SHA-256 2d4cdc8fb967...9823."
+      },
+      {
+        "no": 5,
+        "langkah": "Akuisisi tabel referensi zona taksi & ekspor log JSON",
+        "perintah_atau_skrip": "download_file(taxi_zone_lookup.csv) + inspect_parquet_footer()",
+        "hasil": "265 baris zona, 4 kolom, 12.331 byte (0,01 MB), durasi 0,064 dtk, SHA-256 1a99e1050922...c8ed; log lengkap disimpan ke outputs/metrics/stage3_acquisition_log.json."
+      }
+    ],
+    "file_checksums": {
+      "title": "Verifikasi Ukuran, Baris, dan Checksum SHA-256 Berkas Mentah",
+      "columns": [
+        "Nama Berkas",
+        "Baris",
+        "Ukuran Terkompresi",
+        "Uncompressed",
+        "Codec",
+        "SHA-256"
+      ],
+      "rows": [
+        {
+          "nama_berkas": "yellow_tripdata_2024-01.parquet",
+          "baris": 2964624,
+          "ukuran_terkompresi": "47,65 MB (49.961.641 B)",
+          "uncompressed": "75,19 MB",
+          "codec": "ZSTD",
+          "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510"
+        },
+        {
+          "nama_berkas": "yellow_tripdata_2024-02.parquet",
+          "baris": 3007526,
+          "ukuran_terkompresi": "48,02 MB (50.349.284 B)",
+          "uncompressed": "75,82 MB",
+          "codec": "ZSTD",
+          "sha256": "c76c43c18c6c6664080dd920baab4928988d5786a6b65980792ca7cd796f9f20"
+        },
+        {
+          "nama_berkas": "yellow_tripdata_2024-03.parquet",
+          "baris": 3582628,
+          "ukuran_terkompresi": "57,30 MB (60.078.280 B)",
+          "uncompressed": "90,45 MB",
+          "codec": "ZSTD",
+          "sha256": "2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823"
+        },
+        {
+          "nama_berkas": "taxi_zone_lookup.csv",
+          "baris": 265,
+          "ukuran_terkompresi": "0,01 MB (12.331 B)",
+          "uncompressed": "0,01 MB",
+          "codec": "CSV (UTF-8)",
+          "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+        }
+      ]
+    }
+  },
+  "section_3_3_penyaringan_awal": {
+    "heading": "3.3 Penyaringan Awal",
+    "intro": "Penyaringan pada Tahap 3 dibedakan secara tegas dari pembersihan kualitas data (Tahap 5): Tahap 3 hanya membuang catatan yang secara tegas berada di luar ruang lingkup waktu proyek (Q1 2024) dan memastikan konsistensi skema kolom tanpa memodifikasi nilai NULL, duplikat, ataupun anomali numerik. Data mentah di data/raw/ dibiarkan utuh sepenuhnya, sedangkan keluaran tersaring ditulis oleh PySpark 4.3.0 ke data/filtered/ dalam format Parquet berkompresi Snappy melalui worker-side streaming df.mapInArrow() (50.000 baris/batch) dan diverifikasi ulang dengan pembacaan PySpark (read_parquet_safe()).",
+    "columns": [
+      "Filter",
+      "Alasan",
+      "Baris / Ukuran Sebelum",
+      "Baris / Ukuran Sesudah"
+    ],
+    "rows": [
+      {
+        "filter": "Filter Cakupan Periode Q1 2024 (tpep_pickup_datetime >= 2024-01-01 00:00:00 dan < 2024-04-01 00:00:00)",
+        "alasan": "Mengeliminasi 21 catatan perjalanan dengan waktu penjemputan di luar ruang lingkup kuartal pertama 2024 (19 baris sebelum 1 Jan 2024—bahkan mulai tahun 2002—dan 2 baris pada/setelah 1 Apr 2024; 0 NULL pickup). Ukuran berkas meningkat dari 152,96 MB (ZSTD) menjadi 190,71 MB karena konversi ke kompresi Snappy yang lebih cepat untuk pemindaian paralel Spark dan BigQuery.",
+        "sebelum": "9.554.778 baris / 152,96 MB (ZSTD, 160.389.205 B)",
+        "sesudah": "9.554.757 baris / 190,71 MB (Snappy, 199.973.555 B; berkurang 21 baris / 0,00022%)"
+      },
+      {
+        "filter": "Verifikasi & Penyelarasan Skema 19 Kolom Kanonik",
+        "alasan": "Seluruh 19 kolom di ketiga berkas bulanan terbukti identik dari sisi nama dan tipe data (0 kolom perlu rename). Seluruh kolom dipertahankan—termasuk store_and_fwd_flag serta rincian pajak/biaya tambahan—karena masih dibutuhkan untuk audit kelengkapan (751.962 NULL) pada Tahap 5 dan rekonsiliasi struktur tarif pada Tahap 7.",
+        "sebelum": "9.554.757 baris / 19 kolom",
+        "sesudah": "9.554.757 baris / 19 kolom (skema seragam terverifikasi)"
+      }
+    ],
+    "per_month_summary": [
+      {
+        "month": "2024-01",
+        "rows_before": 2964624,
+        "rows_after": 2964609,
+        "removed_before_q1": 15,
+        "removed_after_q1": 0,
+        "size_before_mb": 47.65,
+        "size_after_mb": 59.44,
+        "min_pickup": "2024-01-01 00:00:00",
+        "max_pickup": "2024-02-01 00:01:15"
+      },
+      {
+        "month": "2024-02",
+        "rows_before": 3007526,
+        "rows_after": 3007524,
+        "removed_before_q1": 2,
+        "removed_after_q1": 0,
+        "size_before_mb": 48.02,
+        "size_after_mb": 59.7,
+        "min_pickup": "2024-01-31 23:52:13",
+        "max_pickup": "2024-03-01 00:01:37"
+      },
+      {
+        "month": "2024-03",
+        "rows_before": 3582628,
+        "rows_after": 3582624,
+        "removed_before_q1": 2,
+        "removed_after_q1": 2,
+        "size_before_mb": 57.3,
+        "size_after_mb": 71.56,
+        "min_pickup": "2024-02-29 23:04:32",
+        "max_pickup": "2024-03-31 23:59:59"
+      }
+    ],
+    "raw_integrity_note": "Verifikasi pasca-proses memastikan seluruh 4 berkas di data/raw/ memiliki ukuran byte dan stempel waktu yang persis sama seperti saat akuisisi awal."
+  }
+}

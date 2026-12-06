@@ -1,0 +1,357 @@
+{
+  "generated_at_utc": "2026-12-06T14:01:24.157545+00:00",
+  "generated_at_wib": "2026-12-06T21:01:24.157545+07:00",
+  "raw_directory": "data/raw",
+  "files": [
+    {
+      "filename": "yellow_tripdata_2024-01.parquet",
+      "month": "2024-01",
+      "kind": "parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "local_path": "data/raw/yellow_tripdata_2024-01.parquet",
+      "status": "downloaded",
+      "http_status": 200,
+      "downloaded_at_utc": "2026-12-06T14:01:14.968900+00:00",
+      "downloaded_at_wib": "2026-12-06T21:01:14.968900+07:00",
+      "download_duration_sec": 4.228,
+      "size_bytes": 49961641,
+      "size_mb": 47.65,
+      "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+      "num_rows": 2964624,
+      "num_row_groups": 3,
+      "num_columns": 19,
+      "uncompressed_bytes": 78840292,
+      "uncompressed_mb": 75.19,
+      "compression_codecs": [
+        "ZSTD"
+      ],
+      "columns": [
+        {
+          "name": "VendorID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "tpep_pickup_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "tpep_dropoff_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "passenger_count",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "trip_distance",
+          "arrow_type": "double"
+        },
+        {
+          "name": "RatecodeID",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "store_and_fwd_flag",
+          "arrow_type": "large_string"
+        },
+        {
+          "name": "PULocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "DOLocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "payment_type",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "fare_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "extra",
+          "arrow_type": "double"
+        },
+        {
+          "name": "mta_tax",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tip_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tolls_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "improvement_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "total_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "congestion_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "Airport_fee",
+          "arrow_type": "double"
+        }
+      ]
+    },
+    {
+      "filename": "yellow_tripdata_2024-02.parquet",
+      "month": "2024-02",
+      "kind": "parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet",
+      "local_path": "data/raw/yellow_tripdata_2024-02.parquet",
+      "status": "downloaded",
+      "http_status": 200,
+      "downloaded_at_utc": "2026-12-06T14:01:18.655276+00:00",
+      "downloaded_at_wib": "2026-12-06T21:01:18.655276+07:00",
+      "download_duration_sec": 3.568,
+      "size_bytes": 50349284,
+      "size_mb": 48.02,
+      "sha256": "c76c43c18c6c6664080dd920baab4928988d5786a6b65980792ca7cd796f9f20",
+      "num_rows": 3007526,
+      "num_row_groups": 3,
+      "num_columns": 19,
+      "uncompressed_bytes": 79498098,
+      "uncompressed_mb": 75.82,
+      "compression_codecs": [
+        "ZSTD"
+      ],
+      "columns": [
+        {
+          "name": "VendorID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "tpep_pickup_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "tpep_dropoff_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "passenger_count",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "trip_distance",
+          "arrow_type": "double"
+        },
+        {
+          "name": "RatecodeID",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "store_and_fwd_flag",
+          "arrow_type": "large_string"
+        },
+        {
+          "name": "PULocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "DOLocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "payment_type",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "fare_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "extra",
+          "arrow_type": "double"
+        },
+        {
+          "name": "mta_tax",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tip_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tolls_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "improvement_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "total_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "congestion_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "Airport_fee",
+          "arrow_type": "double"
+        }
+      ]
+    },
+    {
+      "filename": "yellow_tripdata_2024-03.parquet",
+      "month": "2024-03",
+      "kind": "parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet",
+      "local_path": "data/raw/yellow_tripdata_2024-03.parquet",
+      "status": "downloaded",
+      "http_status": 200,
+      "downloaded_at_utc": "2026-12-06T14:01:23.610378+00:00",
+      "downloaded_at_wib": "2026-12-06T21:01:23.610378+07:00",
+      "download_duration_sec": 4.892,
+      "size_bytes": 60078280,
+      "size_mb": 57.3,
+      "sha256": "2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823",
+      "num_rows": 3582628,
+      "num_row_groups": 4,
+      "num_columns": 19,
+      "uncompressed_bytes": 94843368,
+      "uncompressed_mb": 90.45,
+      "compression_codecs": [
+        "ZSTD"
+      ],
+      "columns": [
+        {
+          "name": "VendorID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "tpep_pickup_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "tpep_dropoff_datetime",
+          "arrow_type": "timestamp[us]"
+        },
+        {
+          "name": "passenger_count",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "trip_distance",
+          "arrow_type": "double"
+        },
+        {
+          "name": "RatecodeID",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "store_and_fwd_flag",
+          "arrow_type": "large_string"
+        },
+        {
+          "name": "PULocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "DOLocationID",
+          "arrow_type": "int32"
+        },
+        {
+          "name": "payment_type",
+          "arrow_type": "int64"
+        },
+        {
+          "name": "fare_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "extra",
+          "arrow_type": "double"
+        },
+        {
+          "name": "mta_tax",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tip_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "tolls_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "improvement_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "total_amount",
+          "arrow_type": "double"
+        },
+        {
+          "name": "congestion_surcharge",
+          "arrow_type": "double"
+        },
+        {
+          "name": "Airport_fee",
+          "arrow_type": "double"
+        }
+      ]
+    },
+    {
+      "filename": "taxi_zone_lookup.csv",
+      "month": "reference",
+      "kind": "csv",
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "local_path": "data/raw/taxi_zone_lookup.csv",
+      "status": "downloaded",
+      "http_status": 200,
+      "downloaded_at_utc": "2026-12-06T14:01:24.148775+00:00",
+      "downloaded_at_wib": "2026-12-06T21:01:24.148775+07:00",
+      "download_duration_sec": 0.064,
+      "size_bytes": 12331,
+      "size_mb": 0.01,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+      "num_rows": 265,
+      "num_columns": 4,
+      "columns": [
+        {
+          "name": "LocationID",
+          "csv_header_index": 0
+        },
+        {
+          "name": "Borough",
+          "csv_header_index": 1
+        },
+        {
+          "name": "Zone",
+          "csv_header_index": 2
+        },
+        {
+          "name": "service_zone",
+          "csv_header_index": 3
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "total_files": 4,
+    "total_trip_rows": 9554778,
+    "total_parquet_size_bytes": 160389205,
+    "total_parquet_size_mb": 152.96,
+    "total_parquet_uncompressed_bytes": 253181758,
+    "total_parquet_uncompressed_mb": 241.45,
+    "compression_ratio": 1.58,
+    "total_all_files_size_bytes": 160401536,
+    "total_all_files_size_mb": 152.97,
+    "lookup_rows": 265
+  }
+}

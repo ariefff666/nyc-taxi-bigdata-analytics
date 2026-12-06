@@ -54,12 +54,162 @@ def create_spark_session(
         .config("spark.sql.shuffle.partitions", str(shuffle_partitions))
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.parquet.inferTimestampNTZ.enabled", "true")
+        .config("spark.sql.execution.arrow.pyspark.enabled", "true")
+        .config("spark.sql.execution.arrow.maxRecordsPerBatch", "50000")
         .config("spark.ui.enabled", "false")
         .config("spark.hadoop.fs.file.impl.disable.cache", "true")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
     return spark
+
+
+def has_winutils() -> bool:
+    """Return True on POSIX or when HADOOP_HOME/bin/winutils.exe exists on Windows."""
+    if os.name != "nt":
+        return True
+    hh = os.environ.get("HADOOP_HOME", "").strip()
+    return bool(hh and (Path(hh) / "bin" / "winutils.exe").is_file())
+
+
+def read_parquet_safe(spark, path: str | Path):
+    """Read Parquet file or directory safely on Windows even when hadoop.dll is absent."""
+    p = Path(path)
+    if p.is_file() or has_winutils():
+        return spark.read.parquet(str(p))
+
+    part_files = sorted(
+        f for f in p.rglob("*.parquet") if not f.name.startswith(".")
+    )
+    if not part_files:
+        raise FileNotFoundError(f"No .parquet files found under {p}")
+
+    has_subdirs = any(f.parent != p for f in part_files)
+    reader = spark.read
+    if has_subdirs:
+        reader = reader.option("basePath", str(p))
+    return reader.parquet(*[str(f) for f in part_files])
+
+
+def write_parquet_safe(
+    df,
+    out_dir: str | Path,
+    compression: str = "snappy",
+    max_rows_per_file: int = 1_500_000,
+) -> dict:
+    """Write Spark DataFrame to Parquet, streaming worker-side via mapInArrow if winutils is absent."""
+    out_path = Path(out_dir)
+    shutil.rmtree(out_path, ignore_errors=True)
+
+    if has_winutils():
+        (
+            df.write.mode("overwrite")
+            .option("compression", compression)
+            .parquet(str(out_path))
+        )
+        return {
+            "writer": "spark_hadoop_native",
+            "compression": compression,
+            "part_files": len(list(out_path.glob("*.parquet"))),
+        }
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from pyspark.sql.pandas.types import to_arrow_schema
+
+    out_path.mkdir(parents=True, exist_ok=True)
+    out_dir_str = str(out_path)
+    codec = str(compression)
+    row_cap = int(max_rows_per_file)
+
+    def _write_partition(iterator):
+        import os
+        import uuid
+
+        writer = None
+        tmp_path = None
+        rows_in_file = 0
+        emitted: list[tuple[str, int]] = []
+
+        def _close_and_commit() -> None:
+            nonlocal writer, tmp_path, rows_in_file
+            if writer is not None:
+                writer.close()
+                writer = None
+            if tmp_path is not None:
+                final_name = f"raw-{uuid.uuid4().hex}.parquet"
+                os.replace(tmp_path, os.path.join(out_dir_str, final_name))
+                emitted.append((final_name, int(rows_in_file)))
+                tmp_path = None
+                rows_in_file = 0
+
+        try:
+            for batch in iterator:
+                if batch.num_rows == 0:
+                    continue
+                if writer is not None and rows_in_file >= row_cap:
+                    _close_and_commit()
+                if writer is None:
+                    tmp_path = os.path.join(out_dir_str, f".tmp-{uuid.uuid4().hex}.parquet")
+                    writer = pq.ParquetWriter(
+                        tmp_path,
+                        batch.schema,
+                        compression=codec,
+                        use_dictionary=True,
+                    )
+                writer.write_batch(batch)
+                rows_in_file += batch.num_rows
+
+            if writer is not None:
+                _close_and_commit()
+        except Exception:
+            if writer is not None:
+                writer.close()
+                writer = None
+            if tmp_path is not None and os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+            raise
+
+        if emitted:
+            yield pa.RecordBatch.from_pydict(
+                {
+                    "file_name": [item[0] for item in emitted],
+                    "row_count": [item[1] for item in emitted],
+                },
+                schema=pa.schema(
+                    [("file_name", pa.string()), ("row_count", pa.int64())]
+                ),
+            )
+
+    meta_rows = df.mapInArrow(
+        _write_partition, "file_name string, row_count long"
+    ).collect()
+    meta_rows_sorted = sorted(meta_rows, key=lambda r: r["file_name"])
+
+    for idx, row in enumerate(meta_rows_sorted):
+        src_file = out_path / row["file_name"]
+        dst_file = out_path / f"part-{idx:05d}.parquet"
+        os.replace(src_file, dst_file)
+
+    total_rows = sum(int(row["row_count"]) for row in meta_rows_sorted)
+
+    if not meta_rows_sorted:
+        empty_path = out_path / "part-00000.parquet"
+        arrow_schema = to_arrow_schema(df.schema)
+        with pq.ParquetWriter(
+            empty_path,
+            arrow_schema,
+            compression=codec,
+            use_dictionary=True,
+        ):
+            pass
+
+    return {
+        "writer": "pyspark_mapInArrow_pyarrow",
+        "compression": codec,
+        "part_files": max(len(meta_rows_sorted), 1),
+        "rows_streamed": int(total_rows),
+    }
 
 
 def cleanup_spark_tmp() -> None:
