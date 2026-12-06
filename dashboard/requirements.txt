@@ -1,6 +1,7 @@
-# Lightweight dependencies for Streamlit Community Cloud deployment
-streamlit>=1.40.0
-plotly>=5.24.0
-pandas>=2.2.0
-pyarrow>=18.0.0
-numpy>=2.0.0
+# Lightweight dependencies for Streamlit Community Cloud deployment (prioritized over root requirements.txt)
+streamlit>=1.50.0,<2.0.0
+plotly>=5.24.0,<8.0.0
+pandas>=2.2.0,<3.0.0
+pyarrow>=18.0.0,<23.0.0
+numpy>=2.0.0,<3.0.0
+protobuf>=4.25.0,<7.0.0

@@ -1,0 +1,176 @@
+{
+  "metadata": {
+    "stage": 8,
+    "chapter": "Bab 8",
+    "title": "Bab 8. Visualisasi (Tahap 8)",
+    "status": "complete_pending_cloud_url_and_screenshot",
+    "pending_items": [
+      "public_dashboard_url",
+      "stage8_dashboard_screenshot"
+    ],
+    "app_file": "dashboard/app.py",
+    "theme_config": ".streamlit/config.toml",
+    "requirements_file": "dashboard/requirements.txt",
+    "dashboard_data_total_mb": 0.4894,
+    "public_url": "[MENUNGGU_DEPLOY_STREAMLIT_CLOUD]",
+    "screenshot_path": "outputs/screenshots/stage8_dashboard.png",
+    "screenshot_status": "pending_user_deploy_and_capture",
+    "repo_url": "https://github.com/ariefff666/nyc-taxi-bigdata-analytics"
+  },
+  "section_8_1_rancangan_dashboard": {
+    "heading": "8.1 Rancangan Dashboard",
+    "intro": "Dashboard analitik interaktif dibangun menggunakan framework Streamlit dan pustaka visualisasi Plotly (dashboard/app.py) dengan palet warna NYC Taxi Gold & Navy yang selaras dengan grafik statis Bab 7 (.streamlit/config.toml). Antarmuka disusun secara hierarkis: hero header identitas riset di bagian atas, diikuti 4 KPI Cards utama (Total Perjalanan Bersih, Total Pendapatan, Rata-Rata Tagihan/Trip, dan Tip Kartu Kredit Tertimbang) yang merespons filter secara real-time, serta 4 tab navigasi yang menampung 8 visualisasi interaktif (V1–V8) yang dipetakan 1-ke-1 ke hasil analisis A1–A8 beserta 1 panel evaluasi teknis Benchmark BigQuery (7.3) dan Pemodelan Machine Learning (7.4).",
+    "screenshot_placeholder": "[Sisipkan tangkapan layar dashboard online (outputs/screenshots/stage8_dashboard.png) dan tautan publik Streamlit Community Cloud setelah proses deploy selesai]",
+    "kpi_cards": [
+      {
+        "title": "Total Perjalanan Bersih",
+        "baseline_value": "9.075.541",
+        "detail": "Persentase terhadap populasi Q1 2024 serta jumlah hari kalender aktif"
+      },
+      {
+        "title": "Total Pendapatan",
+        "baseline_value": "$249,50 Jt ($249.504.323,43)",
+        "detail": "Nilai eksak agregat serta rata-rata pendapatan per hari aktif"
+      },
+      {
+        "title": "Rata-Rata Tagihan / Trip",
+        "baseline_value": "$27,49",
+        "detail": "Disertai rata-rata jarak (3,31 mil) dan durasi perjalanan (15,57 menit)"
+      },
+      {
+        "title": "Tip Kartu Kredit (Tertimbang)",
+        "baseline_value": "22,54%",
+        "detail": "Rasio SUM(tip)/SUM(fare) pada transaksi Credit Card (baseline n = 7.097.497)"
+      }
+    ],
+    "visuals_table": {
+      "columns": [
+        "No",
+        "Visual",
+        "Jenis Grafik",
+        "Alasan Pemilihan",
+        "Sumber Analisis"
+      ],
+      "rows": [
+        {
+          "no": "V1",
+          "visual": "Distribusi Volume & Pendapatan per Jam serta Intensitas 4 Slot Waktu",
+          "jenis_grafik": "Kombinasi Bar + Line Dual-Axis & Horizontal Bar Berperingkat",
+          "alasan_pemilihan": "Menampilkan sekaligus besaran volume trip (batang) dan pendapatan (garis) lintas 24 jam dengan penanda puncak jam 18:00, serta membandingkan intensitas rata-rata trip/jam antar-slot yang durasi jamnya berbeda (4 vs 6 vs 10 jam).",
+          "sumber_analisis": "A1 (hourly_cube.parquet)"
+        },
+        {
+          "no": "V2",
+          "visual": "Perbandingan Aktivitas Weekday vs Weekend & Profil 7 Hari",
+          "jenis_grafik": "Grouped Bar Dual-Axis & Bar Chart Harian Senin–Minggu",
+          "alasan_pemilihan": "Normalisasi per jumlah hari (65 Weekday vs 26 Weekend) mencegah bias jumlah hari kalender, sedangkan grafik Senin–Minggu langsung menonjolkan hari Kamis sebagai puncak mingguan.",
+          "sumber_analisis": "A2 (daily_cube.parquet)"
+        },
+        {
+          "no": "V3",
+          "visual": "Top N Zona Penjemputan Teramai & Volume vs Pendapatan per Borough",
+          "jenis_grafik": "Horizontal Bar Interaktif (Sorot Bandara) & Grouped Bar Komparatif",
+          "alasan_pemilihan": "Batang horizontal memudahkan pembacaan nama zona NYC TLC yang panjang, pewarnaan kontras membedakan bandara (JFK/LGA) dari Manhattan, dan grafik borough mengungkap ketimpangan volume vs pendapatan Queens.",
+          "sumber_analisis": "A3 (zone_pickup_cube.parquet)"
+        },
+        {
+          "no": "V4",
+          "visual": "Komposisi Metode Pembayaran: Pangsa Volume vs Kontribusi Pendapatan",
+          "jenis_grafik": "Donut Chart & Grouped Horizontal Bar",
+          "alasan_pemilihan": "Donut memperjelas dominasi Credit Card (78,20%), sedangkan grouped horizontal bar menampilkan kesetaraan proporsi volume vs pendapatan serta rata-rata tagihan tiap kategori.",
+          "sumber_analisis": "A4 (daily_cube.parquet)"
+        },
+        {
+          "no": "V5",
+          "visual": "Persentase Tip Kartu Kredit menurut Jarak, Rute Bandara, & Jam",
+          "jenis_grafik": "Grouped Bar (dengan Overlay Garis Zero-Tip %) & Multi-Line Chart",
+          "alasan_pemilihan": "Memisahkan pengaruh dua dimensi utama secara bersih: penurunan rasio tip pada perjalanan > 10 mil Non-Bandara akibat lonjakan zero-tip rate 50,6%–59,0% dan kestabilan tip per jam rute Bandara.",
+          "sumber_analisis": "A5 (distance_tip_cube.parquet & hourly_cube.parquet)"
+        },
+        {
+          "no": "V6",
+          "visual": "Dampak Kemacetan: Kecepatan Rata-Rata vs Tarif Efektif per Mil (00–23)",
+          "jenis_grafik": "Dual-Axis Line Chart dengan Toggle Filter Jarak >= 0,5 mil",
+          "alasan_pemilihan": "Sumbu ganda mempertemukan dua satuan berbeda (mph vs $/mil) secara langsung sehingga pola berbalik arah (r = -0,5921) antara kelancaran dini hari dan kemacetan siang/sore terlihat seketika.",
+          "sumber_analisis": "A6 (hourly_cube.parquet)"
+        },
+        {
+          "no": "V7",
+          "visual": "Struktur Komponen Tagihan Total: Rute Bandara vs Non-Bandara",
+          "jenis_grafik": "100% Proportional / Stacked Horizontal Bar ($ per Trip)",
+          "alasan_pemilihan": "Menunjukkan secara aditif bagaimana tarif dasar, tip, tol ($17,16 pada EWR), biaya kemacetan, dan biaya bandara membentuk total tagihan rata-rata $77,53 vs $21,95.",
+          "sumber_analisis": "A7 (daily_cube.parquet & A7.csv)"
+        },
+        {
+          "no": "V8",
+          "visual": "Tren Harian + 7-Day Moving Average (V8a) & Top Rute Origin–Destination (V8b)",
+          "jenis_grafik": "Time-Series Line + MA-7 Overlay (Libur Federal) & Horizontal Bar + Tabel OD",
+          "alasan_pemilihan": "Kurva MA-7 meredam fluktuasi mingguan untuk menampakkan ekspansi +19,82% Jan–Mar dan lembah libur federal, sementara bar + tabel OD berunduh memudahkan inspeksi koridor PUZone -> DOZone teratas.",
+          "sumber_analisis": "A8 (daily_cube.parquet & od_top_routes.parquet)"
+        }
+      ]
+    },
+    "technical_panel_note": "Selain delapan visualisasi inti A1–A8, dashboard menyertakan Tab 4 (Optimasi & Model ML) yang menyajikan ringkasan retensi pipeline (94,98%), grafik benchmark BigQuery Sandbox Sub-bab 7.3 (-98,64% dan -94,43% byte terproses), serta perbandingan model LinearRegression vs GBTRegressor dan 7 feature importance non-leakage Sub-bab 7.4."
+  },
+  "section_8_2_filter_dan_interaktivitas": {
+    "heading": "8.2 Filter dan Interaktivitas",
+    "intro": "Dashboard menyediakan enam filter global di sidebar yang dapat dikombinasikan sekaligus beserta kontrol lokal di dalam tab, tombol Reset Semua Filter, dan tombol ekspor CSV. Untuk menjaga akurasi metodologis ketika pengguna memfilter sebagian dimensi, antarmuka menampilkan catatan transparansi otomatis mengenai kubus yang bergranularitas harian versus bulanan.",
+    "columns": [
+      "Kode Filter",
+      "Kontrol Interaktif",
+      "Cakupan & Opsi",
+      "Manfaat bagi Pengguna"
+    ],
+    "rows": [
+      {
+        "kode": "F1",
+        "kontrol": "Rentang Tanggal (Sidebar)",
+        "cakupan": "Date input 1 Jan 2024 – 31 Mar 2024",
+        "manfaat": "Membandingkan performa periode tertentu (mis. Januari vs Maret atau pekan libur federal) pada KPI utama, tren harian V8a, V4, dan V7."
+      },
+      {
+        "kode": "F2",
+        "kontrol": "Borough Penjemputan (Sidebar)",
+        "cakupan": "Multiselect 8 wilayah (Manhattan, Queens, Brooklyn, Bronx, Staten Island, EWR, Unknown, N/A)",
+        "manfaat": "Mengisolasi perilaku mobilitas wilayah spesifik—misalnya membandingkan dominasi mikro-komuter Manhattan dengan rute jarak jauh Queens."
+      },
+      {
+        "kode": "F3",
+        "kontrol": "Tipe Hari Operasional (Sidebar)",
+        "cakupan": "Radio: Semua | Weekday (Hari Kerja) | Weekend (Akhir Pekan)",
+        "manfaat": "Mengamati pergeseran jam puncak, kecepatan lalu lintas V6, dan struktur tarif antara hari kerja komuter vs akhir pekan."
+      },
+      {
+        "kode": "F4",
+        "kontrol": "Kategori Slot Waktu (Sidebar)",
+        "cakupan": "Multiselect 4 slot: Pagi Sibuk (06-09), Siang (10-15), Sore Sibuk (16-19), Malam/Dini Hari (20-05)",
+        "manfaat": "Menyorot profil tip V5 dan kemacetan V6 khusus pada jam sibuk atau dini hari tanpa gangguan jam lainnya."
+      },
+      {
+        "kode": "F5",
+        "kontrol": "Tipe Rute Bandara (Sidebar)",
+        "cakupan": "Radio: Semua | Bandara (JFK/LGA/EWR) | Non-Bandara",
+        "manfaat": "Memisahkan perjalanan reguler dalam kota dari lalu lintas bandara ber-tol dan ber-tarif tinggi pada seluruh grafik V1–V8."
+      },
+      {
+        "kode": "F6",
+        "kontrol": "Metode Pembayaran (Sidebar)",
+        "cakupan": "Multiselect 5 tipe: Credit Card, Cash, Flex Fare, Dispute, No Charge",
+        "manfaat": "Memeriksa kontribusi pendapatan dan pola harian per kanal pembayaran secara dinamis."
+      },
+      {
+        "kode": "K1–K4",
+        "kontrol": "Kontrol Dalam Tab & Reset",
+        "cakupan": "Reset Semua Filter, Slider Top 5–20 Zona/Rute, Toggle Metrik (Volume/Pendapatan), Checkbox Zero-Tip & Rincian EWR/JFK/LGA, Toggle Stabil >= 0,5 mil, Unduh CSV Rute OD",
+        "manfaat": "Memberikan fleksibilitas eksplorasi mendalam bagi pengambil keputusan maupun verifikasi data mentah rute teratas secara langsung."
+      }
+    ]
+  },
+  "section_8_3_arsitektur_penyajian_dan_deployment": {
+    "heading": "8.3 Arsitektur Penyajian Ringan dan Deployment Cloud",
+    "paragraphs": [
+      "Alih-alih mengeksekusi kueri langsung ke Google BigQuery setiap kali pengguna mengganti filter di dashboard publik—yang berisiko memboroskan kuota pemindaian gratis 1 TiB/bulan BigQuery Sandbox serta mewajibkan penyisipan kredensial rahasia Service Account di cloud—aplikasi dashboard membaca lima berkas kubus agregasi Apache Parquet di direktori dashboard/data/ (total hanya 0,4894 MB beserta metadata.json) dengan caching @st.cache_data.",
+      "Pendekatan pre-aggregated OLAP cube ini menjaga repositori GitHub tetap sangat ringan (< 10 MB), menjamin waktu muat ulang visualisasi di bawah 100 milidetik saat seluruh enam filter dimainkan, serta memungkinkan deployment publik gratis pada Streamlit Community Cloud dari repositori ariefff666/nyc-taxi-bigdata-analytics (branch main, main file dashboard/app.py) dengan dependensi minimal terpisah pada dashboard/requirements.txt."
+    ]
+  }
+}

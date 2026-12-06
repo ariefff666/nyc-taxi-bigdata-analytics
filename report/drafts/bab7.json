@@ -1601,7 +1601,7 @@
   },
   "section_7_5_artefak_dashboard": {
     "heading": "7.5 Persiapan Data Kubus Ringkas untuk Dashboard Interaktif",
-    "intro": "Untuk mendukung kinerja dashboard Streamlit pada Tahap 8 agar berjalan cepat tanpa kueri berulang ke cloud dan tetap ringan di bawah batas 10 MB di repositori Git, seluruh data diagregasikan menjadi lima berkas Apache Parquet terkompresi dan satu berkas metadata JSON di direktori dashboard/data/ dengan total ukuran hanya 0,485 MB (496,6 KB untuk Parquet).",
+    "intro": "Untuk mendukung kinerja dashboard Streamlit pada Tahap 8 agar berjalan cepat tanpa kueri berulang ke cloud dan tetap ringan di bawah batas 10 MB di repositori Git, seluruh data diagregasikan menjadi lima berkas Apache Parquet terkompresi dan satu berkas metadata JSON di direktori dashboard/data/ dengan total ukuran keseluruhan hanya 0,4894 MB (513.186 B; 496,6 KB untuk Parquet).",
     "columns": [
       "Nama Berkas",
       "Dimensi",
@@ -1611,7 +1611,7 @@
     "rows": [
       {
         "file": "daily_cube.parquet",
-        "dim": "4.199 baris x 26 kolom",
+        "dim": "4.199 baris x 25 kolom",
         "size": "229,84 KB",
         "use": "KPI utama, tren harian & MA-7, filter tanggal/borough/pembayaran/bandara"
       },
@@ -1629,20 +1629,20 @@
       },
       {
         "file": "od_top_routes.parquet",
-        "dim": "746 baris x 11 kolom",
+        "dim": "746 baris x 10 kolom",
         "size": "25,08 KB",
         "use": "Eksplorasi rute Origin–Destination utama per borough (A8)"
       },
       {
         "file": "distance_tip_cube.parquet",
-        "dim": "1.474 baris x 13 kolom",
+        "dim": "1.474 baris x 10 kolom",
         "size": "29,89 KB",
         "use": "Analisis tip kartu kredit menurut kategori jarak x rute bandara (A5)"
       },
       {
         "file": "metadata.json",
         "dim": "Ringkasan KPI, Benchmark & ML",
-        "size": "< 6 KB",
+        "size": "4,50 KB (4.610 B)",
         "use": "Memuat hasil benchmark 7.3, metrik ML 7.4, dan KPI baseline terverifikasi"
       }
     ]
