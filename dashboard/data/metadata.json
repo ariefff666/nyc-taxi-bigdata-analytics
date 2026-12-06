@@ -1,0 +1,185 @@
+{
+  "generated_at_wib": "2026-12-06T22:25:03.368731+07:00",
+  "project": {
+    "title": "NYC Yellow Taxi Q1 2024 Big Data Analytics",
+    "author": "Muhammad Arief Pratama",
+    "nim": "09021182328020",
+    "class": "Teknik Informatika L1",
+    "bq_project": "acefile-481917",
+    "bq_dataset": "nyc_taxi_dw"
+  },
+  "pipeline_counts": {
+    "raw_rows": 9554778,
+    "filtered_q1_rows": 9554757,
+    "clean_rows": 9075541,
+    "retention_pct": 94.9845,
+    "bq_total_gib": 6.5195
+  },
+  "overall_kpis": {
+    "total_trips": 9075541,
+    "total_revenue_usd": 249504323.43,
+    "avg_total_usd": 27.49,
+    "avg_fare_usd": 18.7,
+    "avg_distance_mi": 3.31,
+    "avg_duration_min": 15.57,
+    "cc_trips": 7097497,
+    "cc_weighted_tip_pct": 22.54,
+    "cc_median_tip_pct": 26.17,
+    "unknown_na_pu_trips": 28925
+  },
+  "sample_sizes": {
+    "total_clean_trips": 9075541,
+    "credit_card_trips": 7097497,
+    "a8_geographical_known_trips": 9046616,
+    "unknown_na_pu_trips": 28925
+  },
+  "a5_airport_overall": [
+    {
+      "route_category": "Bandara",
+      "n_trips": 718115,
+      "avg_fare_usd": 56.65,
+      "avg_tip_usd": 11.89,
+      "median_tip_pct": 23.13,
+      "weighted_tip_pct": 20.99,
+      "avg_tip_pct_fare_ge3": 21.91,
+      "zero_tip_rate_pct": 5.28
+    },
+    {
+      "route_category": "Non-Bandara",
+      "n_trips": 6379382,
+      "avg_fare_usd": 14.32,
+      "avg_tip_usd": 3.33,
+      "median_tip_pct": 26.45,
+      "weighted_tip_pct": 23.24,
+      "avg_tip_pct_fare_ge3": 25.63,
+      "zero_tip_rate_pct": 4.84
+    }
+  ],
+  "a6_correlations": {
+    "n_dist_ge05": 8744695,
+    "corr_all_rows": -0.0755,
+    "corr_dist_ge05": -0.5921
+  },
+  "benchmark_summary": {
+    "pair1": {
+      "bytes_saved": 2754186204,
+      "mb_saved": 2626.597,
+      "bytes_reduction_pct": 98.64,
+      "time_reduction_pct": 3.63,
+      "speedup_factor": 1.04,
+      "output_equivalence_verified": true
+    },
+    "pair2": {
+      "bytes_saved": 503232666,
+      "mb_saved": 479.92,
+      "bytes_reduction_pct": 94.43,
+      "time_reduction_pct": -8.63,
+      "speedup_factor": 0.92,
+      "output_equivalence_verified": true
+    }
+  },
+  "ml_summary": {
+    "sample_rows": 544352,
+    "sample_fraction": 0.06,
+    "train_rows": 435355,
+    "test_rows": 108997,
+    "models": {
+      "LinearRegression": {
+        "rmse_usd": 6.5777,
+        "mae_usd": 3.3627,
+        "r2": 0.9036,
+        "train_sec": 6.31,
+        "params": {
+          "maxIter": 50,
+          "regParam": 0.01
+        }
+      },
+      "GBTRegressor": {
+        "rmse_usd": 6.6342,
+        "mae_usd": 2.9334,
+        "r2": 0.9019,
+        "train_sec": 25.15,
+        "params": {
+          "maxIter": 25,
+          "maxDepth": 6,
+          "stepSize": 0.1,
+          "maxBins": 32
+        }
+      }
+    },
+    "gbt_vs_lr": {
+      "rmse_reduction_pct": -0.86,
+      "mae_reduction_pct": 12.77,
+      "r2_gain": -0.0017
+    },
+    "feature_importances": [
+      {
+        "feature": "trip_distance",
+        "importance": 0.8483,
+        "importance_pct": 84.83
+      },
+      {
+        "feature": "trip_duration_min",
+        "importance": 0.0585,
+        "importance_pct": 5.85
+      },
+      {
+        "feature": "pickup_hour",
+        "importance": 0.0413,
+        "importance_pct": 4.13
+      },
+      {
+        "feature": "PUBorough",
+        "importance": 0.0213,
+        "importance_pct": 2.13
+      },
+      {
+        "feature": "is_airport_trip",
+        "importance": 0.0122,
+        "importance_pct": 1.22
+      },
+      {
+        "feature": "passenger_count",
+        "importance": 0.0112,
+        "importance_pct": 1.12
+      },
+      {
+        "feature": "is_weekend",
+        "importance": 0.0072,
+        "importance_pct": 0.72
+      }
+    ]
+  },
+  "dashboard_cubes": {
+    "files": [
+      {
+        "file": "daily_cube.parquet",
+        "size_bytes": 235361,
+        "size_kb": 229.84
+      },
+      {
+        "file": "distance_tip_cube.parquet",
+        "size_bytes": 30603,
+        "size_kb": 29.89
+      },
+      {
+        "file": "hourly_cube.parquet",
+        "size_bytes": 131426,
+        "size_kb": 128.35
+      },
+      {
+        "file": "od_top_routes.parquet",
+        "size_bytes": 25680,
+        "size_kb": 25.08
+      },
+      {
+        "file": "zone_pickup_cube.parquet",
+        "size_bytes": 85506,
+        "size_kb": 83.5
+      }
+    ],
+    "total_bytes": 508576,
+    "total_mb": 0.485,
+    "under_10mb_limit": true
+  }
+}

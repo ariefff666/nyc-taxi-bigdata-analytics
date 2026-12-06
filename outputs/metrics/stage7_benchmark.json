@@ -1,0 +1,198 @@
+{
+  "benchmarked_at_wib": "2026-12-06T22:24:04.331579+07:00",
+  "project_id": "acefile-481917",
+  "dataset_id": "nyc_taxi_dw",
+  "target_slice": "2024-02-01 s.d. 2024-02-07 (pickup_day_of_year 32..38), PUBorough='Queens', payment_type=1",
+  "pair1_full_optimization": {
+    "pair_name": "Pair_1_Full_Optimization",
+    "description": "SELECT * tanpa partisi/cluster vs Partition + Cluster + Column Pruning (minggu 1 Feb 2024, Queens, Credit Card)",
+    "num_runs_each": 3,
+    "use_query_cache": false,
+    "sql_before": "SELECT *\n    FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips_unopt`\n    WHERE pickup_date BETWEEN DATE '2024-02-01' AND DATE '2024-02-07'\n      AND PUBorough = 'Queens'\n      AND payment_type = 1\n    ORDER BY pickup_date, pickup_hour, total_amount DESC\n    LIMIT 50",
+    "sql_after": "SELECT pickup_date, pickup_hour, PUZone, total_amount, tip_pct\n    FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\n    WHERE pickup_day_of_year BETWEEN 32 AND 38\n      AND PUBorough = 'Queens'\n      AND payment_type = 1\n    ORDER BY pickup_date, pickup_hour, total_amount DESC\n    LIMIT 50",
+    "before": {
+      "bytes_processed": 2792241644,
+      "mb_processed": 2662.889,
+      "gib_processed": 2.6005,
+      "avg_elapsed_sec": 1.596,
+      "min_elapsed_sec": 1.394,
+      "max_elapsed_sec": 1.947,
+      "pct_of_1tib_sandbox_quota": 0.254,
+      "hypothetical_ondemand_usd": 0.015872,
+      "actual_sandbox_cost_usd": 0.0,
+      "runs": [
+        {
+          "job_id": "ebf8d32c-0bdf-4c43-b65f-c9de161ec770",
+          "elapsed_sec": 1.947,
+          "bytes_processed": 2792241644,
+          "mb_processed": 2662.889,
+          "bytes_billed": 2792357888,
+          "cache_hit": false,
+          "rows_returned": 50
+        },
+        {
+          "job_id": "fa5a4f5f-1808-4467-aad7-9fb1ecc6752b",
+          "elapsed_sec": 1.447,
+          "bytes_processed": 2792241644,
+          "mb_processed": 2662.889,
+          "bytes_billed": 2792357888,
+          "cache_hit": false,
+          "rows_returned": 50
+        },
+        {
+          "job_id": "e16f91d5-ed03-4264-9883-dec9202a07c9",
+          "elapsed_sec": 1.394,
+          "bytes_processed": 2792241644,
+          "mb_processed": 2662.889,
+          "bytes_billed": 2792357888,
+          "cache_hit": false,
+          "rows_returned": 50
+        }
+      ]
+    },
+    "after": {
+      "bytes_processed": 38055440,
+      "mb_processed": 36.292,
+      "gib_processed": 0.0354,
+      "avg_elapsed_sec": 1.538,
+      "min_elapsed_sec": 1.337,
+      "max_elapsed_sec": 1.842,
+      "pct_of_1tib_sandbox_quota": 0.0035,
+      "hypothetical_ondemand_usd": 0.000216,
+      "actual_sandbox_cost_usd": 0.0,
+      "runs": [
+        {
+          "job_id": "1b308406-0bff-4d6f-a4a6-7f37ca94fff9",
+          "elapsed_sec": 1.842,
+          "bytes_processed": 38055440,
+          "mb_processed": 36.292,
+          "bytes_billed": 38797312,
+          "cache_hit": false,
+          "rows_returned": 50
+        },
+        {
+          "job_id": "7b245437-8cc8-4ae7-bbc9-afbba2729bd3",
+          "elapsed_sec": 1.337,
+          "bytes_processed": 38055440,
+          "mb_processed": 36.292,
+          "bytes_billed": 38797312,
+          "cache_hit": false,
+          "rows_returned": 50
+        },
+        {
+          "job_id": "af4ad3d3-7304-4bd1-bfd8-08444c8270b8",
+          "elapsed_sec": 1.436,
+          "bytes_processed": 38055440,
+          "mb_processed": 36.292,
+          "bytes_billed": 38797312,
+          "cache_hit": false,
+          "rows_returned": 50
+        }
+      ]
+    },
+    "comparison": {
+      "bytes_saved": 2754186204,
+      "mb_saved": 2626.597,
+      "bytes_reduction_pct": 98.64,
+      "time_reduction_pct": 3.63,
+      "speedup_factor": 1.04,
+      "output_equivalence_verified": true
+    }
+  },
+  "pair2_isolated_partition_cluster": {
+    "pair_name": "Pair_2_Isolated_Partition_Cluster",
+    "description": "6 kolom identik pada tabel tanpa partisi/cluster vs tabel RANGE_BUCKET(pickup_day_of_year) + CLUSTER BY (PUBorough, payment_type)",
+    "num_runs_each": 3,
+    "use_query_cache": false,
+    "sql_before": "SELECT\n      pickup_hour,\n      COUNT(*) AS trips,\n      ROUND(AVG(total_amount), 2) AS avg_total,\n      ROUND(SUM(tip_amount) / SUM(fare_amount) * 100.0, 2) AS weighted_tip_pct\n    FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips_unopt`\n    WHERE pickup_date BETWEEN DATE '2024-02-01' AND DATE '2024-02-07'\n      AND PUBorough = 'Queens'\n      AND payment_type = 1\n    GROUP BY pickup_hour\n    ORDER BY pickup_hour",
+    "sql_after": "SELECT\n      pickup_hour,\n      COUNT(*) AS trips,\n      ROUND(AVG(total_amount), 2) AS avg_total,\n      ROUND(SUM(tip_amount) / SUM(fare_amount) * 100.0, 2) AS weighted_tip_pct\n    FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\n    WHERE pickup_day_of_year BETWEEN 32 AND 38\n      AND PUBorough = 'Queens'\n      AND payment_type = 1\n    GROUP BY pickup_hour\n    ORDER BY pickup_hour",
+    "before": {
+      "bytes_processed": 532893552,
+      "mb_processed": 508.207,
+      "gib_processed": 0.4963,
+      "avg_elapsed_sec": 1.402,
+      "min_elapsed_sec": 1.309,
+      "max_elapsed_sec": 1.473,
+      "pct_of_1tib_sandbox_quota": 0.0485,
+      "hypothetical_ondemand_usd": 0.003029,
+      "actual_sandbox_cost_usd": 0.0,
+      "runs": [
+        {
+          "job_id": "e342a652-110d-4b8a-ad9f-68c21915f6cb",
+          "elapsed_sec": 1.309,
+          "bytes_processed": 532893552,
+          "mb_processed": 508.207,
+          "bytes_billed": 533725184,
+          "cache_hit": false,
+          "rows_returned": 24
+        },
+        {
+          "job_id": "cb606a4c-afef-49c8-86d2-d9bf167b53b3",
+          "elapsed_sec": 1.423,
+          "bytes_processed": 532893552,
+          "mb_processed": 508.207,
+          "bytes_billed": 533725184,
+          "cache_hit": false,
+          "rows_returned": 24
+        },
+        {
+          "job_id": "b3a952f0-0483-49fa-b747-df2eb5e4279a",
+          "elapsed_sec": 1.473,
+          "bytes_processed": 532893552,
+          "mb_processed": 508.207,
+          "bytes_billed": 533725184,
+          "cache_hit": false,
+          "rows_returned": 24
+        }
+      ]
+    },
+    "after": {
+      "bytes_processed": 29660886,
+      "mb_processed": 28.287,
+      "gib_processed": 0.0276,
+      "avg_elapsed_sec": 1.523,
+      "min_elapsed_sec": 1.492,
+      "max_elapsed_sec": 1.581,
+      "pct_of_1tib_sandbox_quota": 0.0027,
+      "hypothetical_ondemand_usd": 0.000169,
+      "actual_sandbox_cost_usd": 0.0,
+      "runs": [
+        {
+          "job_id": "34f83507-046f-47b7-9797-dff3eeef5cda",
+          "elapsed_sec": 1.492,
+          "bytes_processed": 29660886,
+          "mb_processed": 28.287,
+          "bytes_billed": 30408704,
+          "cache_hit": false,
+          "rows_returned": 24
+        },
+        {
+          "job_id": "c042472f-c908-4414-89d2-e644b23476ad",
+          "elapsed_sec": 1.581,
+          "bytes_processed": 29660886,
+          "mb_processed": 28.287,
+          "bytes_billed": 30408704,
+          "cache_hit": false,
+          "rows_returned": 24
+        },
+        {
+          "job_id": "08046a6c-8be3-4001-a08f-9d09e5a3c3e4",
+          "elapsed_sec": 1.496,
+          "bytes_processed": 29660886,
+          "mb_processed": 28.287,
+          "bytes_billed": 30408704,
+          "cache_hit": false,
+          "rows_returned": 24
+        }
+      ]
+    },
+    "comparison": {
+      "bytes_saved": 503232666,
+      "mb_saved": 479.92,
+      "bytes_reduction_pct": 94.43,
+      "time_reduction_pct": -8.63,
+      "speedup_factor": 0.92,
+      "output_equivalence_verified": true
+    }
+  }
+}

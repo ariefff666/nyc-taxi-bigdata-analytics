@@ -1,0 +1,1650 @@
+{
+  "metadata": {
+    "stage": 7,
+    "chapter": "Bab 7",
+    "title": "Bab 7. Analisis Data dan Pemodelan (Tahap 7)",
+    "status": "complete",
+    "bq_project_id": "acefile-481917",
+    "bq_dataset_id": "nyc_taxi_dw",
+    "executed_at_wib": "2026-12-06T22:25:03.368731+07:00",
+    "total_bq_processed_gib": 4.8755,
+    "total_elapsed_sec": 33.64,
+    "source_metrics": [
+      "outputs/metrics/stage7_analyses.json",
+      "outputs/metrics/stage7_benchmark.json",
+      "outputs/metrics/stage7_ml_metrics.json",
+      "dashboard/data/metadata.json"
+    ],
+    "overall_kpis": {
+      "total_trips": 9075541,
+      "total_revenue_usd": 249504323.43,
+      "avg_total_usd": 27.49,
+      "avg_fare_usd": 18.70,
+      "avg_distance_mi": 3.31,
+      "avg_duration_min": 15.57,
+      "cc_trips": 7097497,
+      "cc_weighted_tip_pct": 22.54,
+      "cc_median_tip_pct": 26.17,
+      "unknown_na_pu_trips": 28925
+    }
+  },
+  "section_7_1_daftar_analisis": {
+    "heading": "7.1 Daftar Analisis yang Dilakukan",
+    "intro": "Tahap analisis dan pemodelan dilakukan langsung di atas tabel fakta terpartisi acefile-481917.nyc_taxi_dw.fact_taxi_trips (9.075.541 baris bersih Q1 2024; total pemindaian seluruh query analitik dan ekspor kubus dashboard sebesar 4,8755 GiB dalam 33,64 detik dengan biaya Rp 0 di Google BigQuery Sandbox) serta pemodelan prediktif pada PySpark MLlib 4.3.0. Daftar delapan query analitik (A1–A8), uji benchmark optimasi penyimpanan (Sub-bab 7.3), dan pemodelan machine learning (Sub-bab 7.4) dirangkum pada tabel berikut.",
+    "columns": [
+      "Kode",
+      "Judul Analisis / Eksperimen",
+      "Jenis",
+      "Pertanyaan Terkait",
+      "Cakupan Sampel (n)",
+      "Teknik & Artefak"
+    ],
+    "rows": [
+      {
+        "kode": "A1",
+        "judul": "Distribusi Volume, Jarak, dan Pendapatan per Jam & Time Slot",
+        "jenis": "Deskriptif",
+        "pertanyaan": "Q1",
+        "sampel_n": "n = 9.075.541 (100% trip bersih)",
+        "teknik_artefak": "GROUP BY + APPROX_QUANTILES + Window Share | A1.csv, A1_time_slot.csv, Gambar 7.1"
+      },
+      {
+        "kode": "A2",
+        "judul": "Perbandingan Aktivitas & Pendapatan Weekday vs Weekend (dan 7 Hari)",
+        "jenis": "Deskriptif",
+        "pertanyaan": "Q1",
+        "sampel_n": "n = 9.075.541 (65 Weekday, 26 Weekend)",
+        "teknik_artefak": "Agregasi ternormalisasi per jumlah hari kalender | A2.csv, A2_by_day.csv, Gambar 7.1"
+      },
+      {
+        "kode": "A3",
+        "judul": "Top 10 Zona Penjemputan & Konsentrasi Borough",
+        "jenis": "Deskriptif Spasial",
+        "pertanyaan": "Q1, Q3",
+        "sampel_n": "n = 9.075.541 (termasuk 28.925 Unknown/N/A di breakdown borough)",
+        "teknik_artefak": "Spatial aggregation per PULocationID & PUBorough | A3.csv, A3_borough.csv, Gambar 7.1"
+      },
+      {
+        "kode": "A4",
+        "judul": "Distribusi Metode Pembayaran: Pangsa Volume vs Pendapatan & Tip",
+        "jenis": "Deskriptif Finansial",
+        "pertanyaan": "Q2",
+        "sampel_n": "n = 9.075.541 (5 kategori payment_type)",
+        "teknik_artefak": "GROUP BY payment_type + COUNTIF tip > 0 | A4.csv, Gambar 7.1"
+      },
+      {
+        "kode": "A5",
+        "judul": "Analisis Faktor Penentu Persentase Tip Kartu Kredit (Bandara x Jarak x Jam)",
+        "jenis": "Diagnostik",
+        "pertanyaan": "Q2",
+        "sampel_n": "n = 7.097.497 (khusus payment_type = 1 Credit Card)",
+        "teknik_artefak": "Weighted ratio SUM(tip)/SUM(fare), median, & filter fare >= $3 | A5.csv, A5_by_distance.csv, A5_by_hour.csv, Gambar 7.2"
+      },
+      {
+        "kode": "A6",
+        "judul": "Dampak Kemacetan: Kecepatan Rata-Rata vs Tarif Efektif per Mil",
+        "jenis": "Diagnostik",
+        "pertanyaan": "Q1, Q2",
+        "sampel_n": "n = 9.075.541 (korelasi stabil r pada trip >= 0,5 mil: n = 8.744.695)",
+        "teknik_artefak": "CORR(avg_speed_mph, fare_per_mile) + slot/jam | A6.csv, A6_by_hour.csv, Gambar 7.2"
+      },
+      {
+        "kode": "A7",
+        "judul": "Komparasi Struktur Biaya Total: Rute Bandara (JFK/LGA/EWR) vs Non-Bandara",
+        "jenis": "Diagnostik Finansial",
+        "pertanyaan": "Q2, Q3",
+        "sampel_n": "n = 9.075.541 (8.170.452 Non-Bandara; 905.089 Bandara)",
+        "teknik_artefak": "Dekomposisi 8 komponen total_amount via CTE | A7.csv, Gambar 7.2"
+      },
+      {
+        "kode": "A8",
+        "judul": "Top 3 Rute Origin–Destination per Borough & Tren Harian MA-7 Q1 2024",
+        "jenis": "Tren & Spasial",
+        "pertanyaan": "Q1, Q3",
+        "sampel_n": "Tren harian: n = 9.075.541 (91 hari); Rute OD: PUBorough & DOBorough terpetakan",
+        "teknik_artefak": "DENSE_RANK() + AVG() OVER (ROWS 6 PRECEDING) + JOIN dim_calendar | A8.csv, A8_daily_ma7.csv, Gambar 7.2"
+      },
+      {
+        "kode": "7.3",
+        "judul": "Uji Benchmark Optimasi Partisi RANGE_BUCKET & Clustering BigQuery",
+        "jenis": "Evaluasi Performa",
+        "pertanyaan": "Teknis",
+        "sampel_n": "3 run uncached masing-masing untuk Pair 1 & Pair 2",
+        "teknik_artefak": "use_query_cache = False pada fact_taxi_trips_unopt vs fact_taxi_trips | stage7_benchmark.json, Gambar 7.3"
+      },
+      {
+        "kode": "7.4",
+        "judul": "Pemodelan Prediksi Tarif Total (LinearRegression vs GBTRegressor)",
+        "jenis": "Prediktif MLlib",
+        "pertanyaan": "Q2, Teknis",
+        "sampel_n": "Sampel 6% (n = 544.352: latih 435.355 / uji 108.997)",
+        "teknik_artefak": "7 fitur non-leakage dengan Spark ML Pipeline | stage7_ml_metrics.json, Gambar 7.3"
+      }
+    ]
+  },
+  "section_7_2_hasil_dan_interpretasi": {
+    "heading": "7.2 Hasil dan Interpretasi",
+    "overview_figures": [
+      {
+        "figure_id": "Gambar 7.1",
+        "path": "outputs/figures/stage7_mobility_overview.png",
+        "caption": "Gambar 7.1 Ringkasan empat analisis deskriptif mobilitas NYC Yellow Taxi Q1 2024 (A1 jam operasional, A2 hari kerja vs akhir pekan, A3 top 10 zona penjemputan, dan A4 metode pembayaran; n = 9.075.541 trip bersih)."
+      },
+      {
+        "figure_id": "Gambar 7.2",
+        "path": "outputs/figures/stage7_diagnostics_trends.png",
+        "caption": "Gambar 7.2 Ringkasan empat analisis diagnostik dan tren spasial-temporal (A5 persentase tip kartu kredit bandara vs non-bandara, A6 kecepatan vs tarif per mil, A7 struktur komponen biaya, dan A8 tren harian beserta 7-day moving average Q1 2024)."
+      }
+    ],
+    "analyses": [
+      {
+        "id": "A1",
+        "title": "A1. Distribusi Volume, Jarak, dan Pendapatan per Jam & Time Slot",
+        "business_question": "Q1 — Kapan jam puncak permintaan serta di mana lokasi konsentrasi penjemputan utama?",
+        "sample_size_n": "n = 9.075.541 perjalanan bersih Q1 2024 (A1.csv & A1_time_slot.csv)",
+        "sql_excerpt": "SELECT\n  time_slot,\n  COUNT(*) AS trip_count,\n  ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_trips,\n  ROUND(AVG(trip_distance), 2) AS avg_distance_mi,\n  ROUND(AVG(trip_duration_min), 2) AS avg_duration_min,\n  ROUND(AVG(avg_speed_mph), 2) AS avg_speed_mph,\n  ROUND(AVG(total_amount), 2) AS avg_total_usd,\n  ROUND(SUM(total_amount), 2) AS total_revenue_usd\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nGROUP BY time_slot;",
+        "tables": [
+          {
+            "table_title": "Ringkasan Empat Slot Waktu Operasional (A1_time_slot.csv)",
+            "columns": [
+              "Slot Waktu",
+              "Durasi (Jam)",
+              "Jumlah Trip",
+              "Pangsa Trip (%)",
+              "Rata-Rata Trip/Jam",
+              "Jarak Rata2 (mil)",
+              "Kecepatan (mph)",
+              "Rata-Rata Total ($)",
+              "Total Pendapatan ($)"
+            ],
+            "rows": [
+              {
+                "time_slot": "Siang (10-15)",
+                "hours": "6",
+                "trips": "2.934.773",
+                "pct_trips": "32,34%",
+                "per_hour": "489.128,8",
+                "avg_dist": "3,20",
+                "speed": "10,02",
+                "avg_total": "$27,19",
+                "revenue": "$79.807.197,68 (31,99%)"
+              },
+              {
+                "time_slot": "Malam/Dini Hari (20-05)",
+                "hours": "10",
+                "trips": "2.597.895",
+                "pct_trips": "28,63%",
+                "per_hour": "259.789,5",
+                "avg_dist": "3,57",
+                "speed": "13,43",
+                "avg_total": "$27,55",
+                "revenue": "$71.566.551,17 (28,68%)"
+              },
+              {
+                "time_slot": "Sore Sibuk (16-19)",
+                "hours": "4",
+                "trips": "2.430.349",
+                "pct_trips": "26,78%",
+                "per_hour": "607.587,3",
+                "avg_dist": "3,12",
+                "speed": "10,20",
+                "avg_total": "$28,26",
+                "revenue": "$68.685.788,64 (27,53%)"
+              },
+              {
+                "time_slot": "Pagi Sibuk (06-09)",
+                "hours": "4",
+                "trips": "1.112.524",
+                "pct_trips": "12,26%",
+                "per_hour": "278.131,0",
+                "avg_dist": "3,38",
+                "speed": "11,92",
+                "avg_total": "$26,47",
+                "revenue": "$29.444.785,94 (11,80%)"
+              }
+            ]
+          },
+          {
+            "table_title": "Titik Ekstrem Per Jam Operasional (A1.csv)",
+            "columns": [
+              "Jam Operasional",
+              "Jumlah Trip",
+              "Pangsa (%)",
+              "Jarak / Median (mil)",
+              "Kecepatan (mph)",
+              "Rata-Rata Total ($)",
+              "Total Pendapatan ($)"
+            ],
+            "rows": [
+              {
+                "jam": "04:00 (Titik Terendah Volume)",
+                "trips": "51.984",
+                "pct": "0,57%",
+                "dist": "4,89 / 2,80",
+                "speed": "17,95",
+                "avg_total": "$31,74",
+                "revenue": "$1.649.968,89 (0,66%)"
+              },
+              {
+                "jam": "05:00 (Jarak, Kecepatan, & Tarif/Trip Tertinggi)",
+                "trips": "54.410",
+                "pct": "0,60%",
+                "dist": "6,11 / 2,88",
+                "speed": "19,57",
+                "avg_total": "$36,96",
+                "revenue": "$2.011.044,10 (0,81%)"
+              },
+              {
+                "jam": "17:00 (Puncak Kedua)",
+                "trips": "623.453",
+                "pct": "6,87%",
+                "dist": "3,06 / 1,64",
+                "speed": "9,62",
+                "avg_total": "$28,46",
+                "revenue": "$17.741.615,18 (7,11%)"
+              },
+              {
+                "jam": "18:00 (Puncak Utama Volume & Pendapatan)",
+                "trips": "657.668",
+                "pct": "7,25%",
+                "dist": "2,91 / 1,63",
+                "speed": "10,11",
+                "avg_total": "$27,12",
+                "revenue": "$17.833.166,36 (7,15%)"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Secara absolut, slot Siang (10–15) menghimpun volume terbesar (2.934.773 trip atau 32,34%; pendapatan $79,81 juta), namun secara intensitas per jam justru Sore Sibuk (16–19) menempati posisi tertinggi sebesar 607.587,3 trip/jam dengan rata-rata tagihan tertinggi $28,26/trip (didukung biaya tambahan jam sibuk). Sebagaimana tampak pada Gambar 7.1 (panel kiri atas), permintaan memuncak pada pukul 18:00 sebesar 657.668 trip (7,25%; $17,83 juta) dan menyentuh titik terendah pada pukul 04:00 (51.984 trip; 0,57%), sedangkan perjalanan dini hari pukul 05:00 mencatat rata-rata jarak (6,11 mil), kecepatan (19,57 mph), dan tagihan per trip tertinggi ($36,96) akibat dominasi rute ke bandara saat jalan masih lengang."
+      },
+      {
+        "id": "A2",
+        "title": "A2. Perbandingan Aktivitas & Pendapatan: Hari Kerja vs Akhir Pekan",
+        "business_question": "Q1 — Bagaimana perbedaan ritme mobilitas antara hari kerja dan akhir pekan?",
+        "sample_size_n": "n = 9.075.541 perjalanan (65 hari Weekday dan 26 hari Weekend; A2.csv & A2_by_day.csv)",
+        "sql_excerpt": "SELECT\n  IF(is_weekend, 'Weekend', 'Weekday') AS day_type,\n  COUNT(DISTINCT pickup_date) AS num_days,\n  COUNT(*) AS trip_count,\n  ROUND(COUNT(*) / COUNT(DISTINCT pickup_date), 1) AS avg_trips_per_day,\n  ROUND(SUM(total_amount) / COUNT(DISTINCT pickup_date), 2) AS avg_revenue_per_day_usd,\n  ROUND(AVG(trip_duration_min), 2) AS avg_duration_min,\n  ROUND(AVG(avg_speed_mph), 2) AS avg_speed_mph\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nGROUP BY day_type;",
+        "tables": [
+          {
+            "table_title": "Perbandingan Harian Ternormalisasi Weekday vs Weekend (A2.csv)",
+            "columns": [
+              "Tipe Hari",
+              "Jumlah Hari",
+              "Total Trip",
+              "Pangsa (%)",
+              "Rata-Rata Trip/Hari",
+              "Total Pendapatan ($)",
+              "Rata-Rata Pendapatan/Hari",
+              "Durasi Rata2 / Median (mnt)",
+              "Kecepatan (mph)",
+              "Rata-Rata Total ($)"
+            ],
+            "rows": [
+              {
+                "day_type": "Weekday",
+                "days": "65",
+                "trips": "6.511.906",
+                "pct": "71,75%",
+                "trips_day": "100.183,2",
+                "rev": "$181.618.566,37",
+                "rev_day": "$2.794.131,79",
+                "dur": "15,99 / 12,40",
+                "speed": "10,95",
+                "avg_total": "$27,89"
+              },
+              {
+                "day_type": "Weekend",
+                "days": "26",
+                "trips": "2.563.635",
+                "pct": "28,25%",
+                "trips_day": "98.601,3",
+                "rev": "$67.885.757,06",
+                "rev_day": "$2.610.990,66",
+                "dur": "14,50 / 11,62",
+                "speed": "12,10",
+                "avg_total": "$26,48"
+              }
+            ]
+          },
+          {
+            "table_title": "Rincian Aktivitas per Nama Hari dalam Seminggu (A2_by_day.csv, 13 Minggu Penuh)",
+            "columns": [
+              "Hari",
+              "Akhir Pekan",
+              "Total Trip",
+              "Rata-Rata Trip/Hari",
+              "Jarak Rata2 (mil)",
+              "Durasi Rata2 (mnt)",
+              "Rata-Rata Total ($)",
+              "Rata-Rata Pendapatan/Hari"
+            ],
+            "rows": [
+              {
+                "day": "Sunday",
+                "wknd": "Ya",
+                "trips": "1.149.813",
+                "avg_day": "88.447,2",
+                "dist": "3,70",
+                "dur": "14,45",
+                "avg_tot": "$27,86",
+                "rev_day": "$2.464.545,29"
+              },
+              {
+                "day": "Monday",
+                "wknd": "Tidak",
+                "trips": "1.076.917",
+                "avg_day": "82.839,8",
+                "dist": "3,70",
+                "dur": "15,51",
+                "avg_tot": "$28,97",
+                "rev_day": "$2.400.196,98"
+              },
+              {
+                "day": "Tuesday",
+                "wknd": "Tidak",
+                "trips": "1.237.428",
+                "avg_day": "95.186,8",
+                "dist": "3,24",
+                "dur": "15,73",
+                "avg_tot": "$27,59",
+                "rev_day": "$2.626.027,72"
+              },
+              {
+                "day": "Wednesday",
+                "wknd": "Tidak",
+                "trips": "1.362.080",
+                "avg_day": "104.775,4",
+                "dist": "3,17",
+                "dur": "16,14",
+                "avg_tot": "$27,63",
+                "rev_day": "$2.894.916,18"
+              },
+              {
+                "day": "Thursday",
+                "wknd": "Tidak",
+                "trips": "1.470.037",
+                "avg_day": "113.079,8",
+                "dist": "3,23",
+                "dur": "16,55",
+                "avg_tot": "$27,94",
+                "rev_day": "$3.158.921,65"
+              },
+              {
+                "day": "Friday",
+                "wknd": "Tidak",
+                "trips": "1.365.444",
+                "avg_day": "105.034,2",
+                "dist": "3,26",
+                "dur": "15,87",
+                "avg_tot": "$27,52",
+                "rev_day": "$2.890.596,42"
+              },
+              {
+                "day": "Saturday",
+                "wknd": "Ya",
+                "trips": "1.413.822",
+                "avg_day": "108.755,5",
+                "dist": "3,02",
+                "dur": "14,54",
+                "avg_tot": "$25,35",
+                "rev_day": "$2.757.436,02"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Setelah dinormalisasi terhadap jumlah hari kalender (65 hari kerja vs 26 hari akhir pekan), intensitas permintaan harian hanya terpaut tipis 1,60%—yaitu 100.183,2 trip/hari pada Weekday dibanding 98.601,3 trip/hari pada Weekend (Gambar 7.1 panel kanan atas). Namun pendapatan harian Weekday lebih tinggi 7,01% ($2.794.131,79 vs $2.610.990,66/hari) karena durasi perjalanan lebih lama (15,99 vs 14,50 menit akibat kecepatan turun menjadi 10,95 mph) serta tarif rata-rata lebih besar ($27,89 vs $26,48). Pada level harian, Kamis merupakan puncak tersibuk sepanjang minggu dengan 113.079,8 trip/hari ($3,16 juta/hari), sedangkan Senin menjadi titik terendah (82.839,8 trip/hari, termasuk terdampak tiga hari libur federal Senin pada Q1 2024)."
+      },
+      {
+        "id": "A3",
+        "title": "A3. Top 10 Zona Penjemputan Teramai & Konsentrasi Wilayah Borough",
+        "business_question": "Q1 & Q3 — Di mana konsentrasi spasial permintaan dan kontribusi pendapatannya?",
+        "sample_size_n": "n = 9.075.541 perjalanan di 265 zona referensi TLC (A3.csv & A3_borough.csv)",
+        "sql_excerpt": "SELECT PULocationID, PUBorough, PUZone, COUNT(*) AS trip_count,\n  ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_trips,\n  ROUND(AVG(trip_distance), 2) AS avg_distance_mi,\n  ROUND(AVG(total_amount), 2) AS avg_total_usd,\n  ROUND(SUM(total_amount), 2) AS total_revenue_usd\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nGROUP BY PULocationID, PUBorough, PUZone ORDER BY trip_count DESC LIMIT 10;",
+        "tables": [
+          {
+            "table_title": "Top 10 Zona Penjemputan NYC Yellow Taxi Q1 2024 (A3.csv)",
+            "columns": [
+              "Peringkat",
+              "ID Zona",
+              "Borough",
+              "Nama Zona",
+              "Jumlah Trip",
+              "Pangsa (%)",
+              "Jarak Rata2 (mil)",
+              "Durasi Rata2 (mnt)",
+              "Rata-Rata Total ($)",
+              "Total Pendapatan ($)"
+            ],
+            "rows": [
+              {
+                "rank": "1",
+                "id": "161",
+                "borough": "Manhattan",
+                "zone": "Midtown Center",
+                "trips": "435.699",
+                "pct": "4,80%",
+                "dist": "2,37",
+                "dur": "14,43",
+                "avg_tot": "$24,34",
+                "rev": "$10.605.669,59"
+              },
+              {
+                "rank": "2",
+                "id": "237",
+                "borough": "Manhattan",
+                "zone": "Upper East Side South",
+                "trips": "423.960",
+                "pct": "4,67%",
+                "dist": "1,77",
+                "dur": "11,40",
+                "avg_tot": "$20,16",
+                "rev": "$8.548.828,89"
+              },
+              {
+                "rank": "3",
+                "id": "236",
+                "borough": "Manhattan",
+                "zone": "Upper East Side North",
+                "trips": "401.569",
+                "pct": "4,42%",
+                "dist": "1,94",
+                "dur": "11,63",
+                "avg_tot": "$20,66",
+                "rev": "$8.297.331,12"
+              },
+              {
+                "rank": "4",
+                "id": "132",
+                "borough": "Queens",
+                "zone": "JFK Airport",
+                "trips": "401.281",
+                "pct": "4,42%",
+                "dist": "16,12",
+                "dur": "40,12",
+                "avg_tot": "$82,15",
+                "rev": "$32.965.526,47"
+              },
+              {
+                "rank": "5",
+                "id": "162",
+                "borough": "Manhattan",
+                "zone": "Midtown East",
+                "trips": "323.665",
+                "pct": "3,57%",
+                "dist": "2,30",
+                "dur": "13,91",
+                "avg_tot": "$23,75",
+                "rev": "$7.686.780,17"
+              },
+              {
+                "rank": "6",
+                "id": "230",
+                "borough": "Manhattan",
+                "zone": "Times Sq/Theatre District",
+                "trips": "315.258",
+                "pct": "3,47%",
+                "dist": "3,03",
+                "dur": "15,71",
+                "avg_tot": "$27,32",
+                "rev": "$8.612.470,55"
+              },
+              {
+                "rank": "7",
+                "id": "186",
+                "borough": "Manhattan",
+                "zone": "Penn Station/Madison Sq West",
+                "trips": "307.033",
+                "pct": "3,38%",
+                "dist": "2,30",
+                "dur": "16,01",
+                "avg_tot": "$24,61",
+                "rev": "$7.557.588,62"
+              },
+              {
+                "rank": "8",
+                "id": "142",
+                "borough": "Manhattan",
+                "zone": "Lincoln Square East",
+                "trips": "303.181",
+                "pct": "3,34%",
+                "dist": "2,16",
+                "dur": "12,10",
+                "avg_tot": "$21,57",
+                "rev": "$6.538.463,93"
+              },
+              {
+                "rank": "9",
+                "id": "138",
+                "borough": "Queens",
+                "zone": "LaGuardia Airport",
+                "trips": "275.556",
+                "pct": "3,04%",
+                "dist": "9,73",
+                "dur": "28,45",
+                "avg_tot": "$67,08",
+                "rev": "$18.483.047,64"
+              },
+              {
+                "rank": "10",
+                "id": "239",
+                "borough": "Manhattan",
+                "zone": "Upper West Side South",
+                "trips": "269.881",
+                "pct": "2,97%",
+                "dist": "2,18",
+                "dur": "11,95",
+                "avg_tot": "$21,53",
+                "rev": "$5.809.467,94"
+              }
+            ]
+          },
+          {
+            "table_title": "Konsentrasi Volume dan Pendapatan per Borough Penjemputan (A3_borough.csv)",
+            "columns": [
+              "PUBorough",
+              "Jumlah Trip",
+              "Pangsa Trip (%)",
+              "Jarak Rata2 (mil)",
+              "Durasi Rata2 (mnt)",
+              "Rata-Rata Total ($)",
+              "Total Pendapatan ($)",
+              "Pangsa Pendapatan (%)"
+            ],
+            "rows": [
+              {
+                "borough": "Manhattan",
+                "trips": "8.162.819",
+                "pct_t": "89,94%",
+                "dist": "2,37",
+                "dur": "13,55",
+                "avg_tot": "$23,11",
+                "rev": "$188.628.149,22",
+                "pct_r": "75,60%"
+              },
+              {
+                "borough": "Queens",
+                "trips": "776.719",
+                "pct_t": "8,56%",
+                "dist": "12,79",
+                "dur": "34,41",
+                "avg_tot": "$72,68",
+                "rev": "$56.451.452,74",
+                "pct_r": "22,63%"
+              },
+              {
+                "borough": "Brooklyn",
+                "trips": "85.954",
+                "pct_t": "0,95%",
+                "dist": "5,96",
+                "dur": "31,62",
+                "avg_tot": "$32,54",
+                "rev": "$2.796.574,78",
+                "pct_r": "1,12%"
+              },
+              {
+                "borough": "Unknown",
+                "trips": "27.438",
+                "pct_t": "0,30%",
+                "dist": "3,48",
+                "dur": "15,56",
+                "avg_tot": "$27,90",
+                "rev": "$765.500,91",
+                "pct_r": "0,31%"
+              },
+              {
+                "borough": "Bronx",
+                "trips": "20.908",
+                "pct_t": "0,23%",
+                "dist": "7,64",
+                "dur": "37,41",
+                "avg_tot": "$35,25",
+                "rev": "$736.957,63",
+                "pct_r": "0,30%"
+              },
+              {
+                "borough": "N/A",
+                "trips": "1.487",
+                "pct_t": "0,02%",
+                "dist": "10,72",
+                "dur": "33,81",
+                "avg_tot": "$74,73",
+                "rev": "$111.126,21",
+                "pct_r": "0,04%"
+              },
+              {
+                "borough": "Staten Island",
+                "trips": "147",
+                "pct_t": "0,0016%",
+                "dist": "11,66",
+                "dur": "27,46",
+                "avg_tot": "$53,87",
+                "rev": "$7.919,23",
+                "pct_r": "0,0032%"
+              },
+              {
+                "borough": "EWR",
+                "trips": "69",
+                "pct_t": "0,0008%",
+                "dist": "12,44",
+                "dur": "27,90",
+                "avg_tot": "$96,27",
+                "rev": "$6.642,71",
+                "pct_r": "0,0027%"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Sepuluh besar zona penjemputan menyumbang 38,07% dari total 9,07 juta perjalanan (3.457.083 trip), terdiri atas delapan zona koridor bisnis/permukiman Manhattan serta dua bandara di Queens (JFK Airport #4 dengan 401.281 trip dan LaGuardia Airport #9 dengan 275.556 trip; Gambar 7.1 panel kiri bawah). Terlihat ketimpangan nilai ekonomi antarzona yang tajam: meskipun Midtown Center memuncaki volume (435.699 trip; $10,61 juta), JFK Airport menghasilkan pendapatan tertinggi sebesar $32,97 juta (lebih dari tiga kali lipat Midtown Center) karena rata-rata tagihannya mencapai $82,15/trip. Secara agregat borough, Manhattan mendominasi 89,94% volume namun hanya 75,60% pendapatan, sementara Queens dengan porsi 8,56% volume menyumbang 22,63% total pendapatan ($56,45 juta)."
+      },
+      {
+        "id": "A4",
+        "title": "A4. Distribusi Metode Pembayaran: Pangsa Volume vs Pendapatan & Pencatatan Tip",
+        "business_question": "Q2 — Bagaimana komposisi metode pembayaran dan implikasinya terhadap pendapatan serta visibilitas tip?",
+        "sample_size_n": "n = 9.075.541 perjalanan bersih (A4.csv)",
+        "sql_excerpt": "SELECT payment_type, payment_label, COUNT(*) AS trip_count,\n  ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS pct_trips,\n  ROUND(SUM(total_amount), 2) AS total_revenue_usd,\n  ROUND(SUM(total_amount) * 100.0 / SUM(SUM(total_amount)) OVER (), 2) AS pct_revenue,\n  ROUND(AVG(tip_amount), 2) AS avg_tip_usd, ROUND(AVG(total_amount), 2) AS avg_total_usd,\n  COUNTIF(tip_amount > 0) AS positive_tip_trips\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nGROUP BY payment_type, payment_label ORDER BY trip_count DESC;",
+        "tables": [
+          {
+            "table_title": "Distribusi Lima Metode Pembayaran Q1 2024 (A4.csv)",
+            "columns": [
+              "Kode",
+              "Metode Pembayaran",
+              "Jumlah Trip",
+              "Pangsa Trip (%)",
+              "Total Pendapatan ($)",
+              "Pangsa Pendapatan (%)",
+              "Rata2 Fare ($)",
+              "Rata2 Tip ($)",
+              "Rata2 / Median Total ($)",
+              "Trip Tip > $0 (%)"
+            ],
+            "rows": [
+              {
+                "code": "1",
+                "label": "Credit Card",
+                "trips": "7.097.497",
+                "pct_t": "78,20%",
+                "rev": "$201.478.941,38",
+                "pct_r": "80,75%",
+                "fare": "$18,61",
+                "tip": "$4,19",
+                "tot": "$28,39 / $21,00",
+                "pos_tip": "6.750.810 (95,12%)"
+              },
+              {
+                "code": "2",
+                "label": "Cash",
+                "trips": "1.250.402",
+                "pct_t": "13,78%",
+                "rev": "$29.914.735,71",
+                "pct_r": "11,99%",
+                "fare": "$18,66",
+                "tip": "$0,00",
+                "tot": "$23,92 / $17,10",
+                "pos_tip": "58 (0,00%)"
+              },
+              {
+                "code": "0",
+                "label": "Flex Fare / Tidak Tercatat",
+                "trips": "628.246",
+                "pct_t": "6,92%",
+                "rev": "$15.612.984,14",
+                "pct_r": "6,26%",
+                "fare": "$19,64",
+                "tip": "$1,07",
+                "tot": "$24,85 / $21,61",
+                "pos_tip": "149.346 (23,77%)"
+              },
+              {
+                "code": "4",
+                "label": "Dispute",
+                "trips": "70.293",
+                "pct_t": "0,77%",
+                "rev": "$1.817.003,61",
+                "pct_r": "0,73%",
+                "fare": "$20,34",
+                "tip": "$0,01",
+                "tot": "$25,85 / $17,10",
+                "pos_tip": "69 (0,10%)"
+              },
+              {
+                "code": "3",
+                "label": "No Charge",
+                "trips": "29.103",
+                "pct_t": "0,32%",
+                "rev": "$680.658,59",
+                "pct_r": "0,27%",
+                "fare": "$18,18",
+                "tip": "$0,01",
+                "tot": "$23,39 / $15,80",
+                "pos_tip": "25 (0,09%)"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Pembayaran non-tunai via Credit Card mendominasi 78,20% volume (7.097.497 trip) dan menyumbang pangsa pendapatan lebih tinggi sebesar 80,75% ($201,48 juta) dengan rata-rata tagihan $28,39/trip (Gambar 7.1 panel kanan bawah). Data ini juga mengonfirmasi kendala struktural pencatatan argometer NYC TLC [1]: dari 1.250.402 transaksi tunai (Cash, 13,78%), hanya 58 trip (< 0,005%) yang mencatat tip positif karena tip tunai tidak masuk ke terminal TPEP, sehingga hampir seluruh rata-rata selisih total transaksi kartu vs tunai ($28,39 vs $23,92) berasal dari tip elektronik sebesar $4,19. Oleh karena itu, analisis perilaku pemberian tip (A5) secara metodologis wajib dibatasi khusus pada subset payment_type = 1."
+      },
+      {
+        "id": "A5",
+        "title": "A5. Faktor Penentu Persentase Tip Kartu Kredit (Rute Bandara x Jarak x Jam)",
+        "business_question": "Q2 — Faktor apa saja yang memengaruhi persentase tip penumpang kartu kredit?",
+        "sample_size_n": "n = 7.097.497 transaksi Credit Card (payment_type = 1; A5.csv, A5_by_distance.csv, A5_by_hour.csv)",
+        "sql_excerpt": "SELECT IF(is_airport_trip, 'Bandara', 'Non-Bandara') AS route_category,\n  distance_bucket, COUNT(*) AS n_trips,\n  ROUND(AVG(fare_amount), 2) AS avg_fare_usd, ROUND(AVG(tip_amount), 2) AS avg_tip_usd,\n  ROUND(APPROX_QUANTILES(tip_pct, 100)[OFFSET(50)], 2) AS median_tip_pct,\n  ROUND(SUM(tip_amount) / SUM(fare_amount) * 100.0, 2) AS weighted_tip_pct,\n  ROUND(COUNTIF(tip_amount = 0) * 100.0 / COUNT(*), 2) AS zero_tip_rate_pct\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nWHERE payment_type = 1 GROUP BY 1, 2 ORDER BY 1, 2;",
+        "tables": [
+          {
+            "table_title": "Perbandingan Keseluruhan & Berdasarkan Kategori Jarak pada Kartu Kredit (A5_airport_overall & A5_by_distance.csv)",
+            "columns": [
+              "Segmen / Bucket Jarak",
+              "Jumlah Trip CC",
+              "Rata2 Fare ($)",
+              "Rata2 Tip ($)",
+              "Median Tip (%)",
+              "Weighted Tip (%)",
+              "Mean Tip (Fare >= $3)",
+              "Zero-Tip Rate (%)"
+            ],
+            "rows": [
+              {
+                "seg": "Keseluruhan Kartu Kredit (All CC)",
+                "n": "7.097.497",
+                "fare": "$18,61",
+                "tip": "$4,19",
+                "med": "26,17%",
+                "w": "22,54%",
+                "ge3": "—",
+                "z": "4,88%"
+              },
+              {
+                "seg": "Segmen Bandara (Keseluruhan)",
+                "n": "718.115",
+                "fare": "$56,65",
+                "tip": "$11,89",
+                "med": "23,13%",
+                "w": "20,99%",
+                "ge3": "21,91%",
+                "z": "5,28%"
+              },
+              {
+                "seg": "Segmen Non-Bandara (Keseluruhan)",
+                "n": "6.379.382",
+                "fare": "$14,32",
+                "tip": "$3,33",
+                "med": "26,45%",
+                "w": "23,24%",
+                "ge3": "25,63%",
+                "z": "4,84%"
+              },
+              {
+                "seg": "Jarak 1. < 1 mil",
+                "n": "1.582.939",
+                "fare": "$7,48",
+                "tip": "$2,24",
+                "med": "32,31%",
+                "w": "30,02%",
+                "ge3": "31,32%",
+                "z": "4,19%"
+              },
+              {
+                "seg": "Jarak 2. 1–3 mil",
+                "n": "3.607.145",
+                "fare": "$13,06",
+                "tip": "$3,18",
+                "med": "26,61%",
+                "w": "24,37%",
+                "ge3": "25,04%",
+                "z": "3,54%"
+              },
+              {
+                "seg": "Jarak 3. 3–5 mil",
+                "n": "778.484",
+                "fare": "$22,31",
+                "tip": "$4,72",
+                "med": "23,82%",
+                "w": "21,15%",
+                "ge3": "21,35%",
+                "z": "5,16%"
+              },
+              {
+                "seg": "Jarak 4. 5–10 mil",
+                "n": "567.351",
+                "fare": "$34,53",
+                "tip": "$7,27",
+                "med": "22,99%",
+                "w": "21,07%",
+                "ge3": "20,92%",
+                "z": "9,00%"
+              },
+              {
+                "seg": "Jarak 5. 10–20 mil",
+                "n": "491.606",
+                "fare": "$61,01",
+                "tip": "$11,93",
+                "med": "22,91%",
+                "w": "19,56%",
+                "ge3": "19,55%",
+                "z": "10,93%"
+              },
+              {
+                "seg": "Jarak 6. > 20 mil",
+                "n": "69.972",
+                "fare": "$88,12",
+                "tip": "$15,32",
+                "med": "21,14%",
+                "w": "17,39%",
+                "ge3": "17,90%",
+                "z": "11,14%"
+              }
+            ]
+          },
+          {
+            "table_title": "Matriks Interaksi Rute Bandara x Kategori Jarak (A5.csv)",
+            "columns": [
+              "Rute",
+              "Kategori Jarak",
+              "Jumlah Trip CC",
+              "Rata2 Fare ($)",
+              "Rata2 Tip ($)",
+              "Median Tip (%)",
+              "Weighted Tip (%)",
+              "Zero-Tip Rate (%)"
+            ],
+            "rows": [
+              {
+                "r": "Bandara",
+                "d": "1. < 1 mil",
+                "n": "1.452",
+                "f": "$48,94",
+                "t": "$9,78",
+                "m": "22,91%",
+                "w": "19,99%",
+                "z": "10,61%"
+              },
+              {
+                "r": "Bandara",
+                "d": "2. 1–3 mil",
+                "n": "7.203",
+                "f": "$22,92",
+                "t": "$5,55",
+                "m": "27,02%",
+                "w": "24,20%",
+                "z": "10,73%"
+              },
+              {
+                "r": "Bandara",
+                "d": "3. 3–5 mil",
+                "n": "15.102",
+                "f": "$22,71",
+                "t": "$5,21",
+                "m": "24,91%",
+                "w": "22,94%",
+                "z": "9,93%"
+              },
+              {
+                "r": "Bandara",
+                "d": "4. 5–10 mil",
+                "n": "201.544",
+                "f": "$38,18",
+                "t": "$9,36",
+                "m": "27,13%",
+                "w": "24,51%",
+                "z": "4,58%"
+              },
+              {
+                "r": "Bandara",
+                "d": "5. 10–20 mil",
+                "n": "428.814",
+                "f": "$62,49",
+                "t": "$12,85",
+                "m": "23,13%",
+                "w": "20,56%",
+                "z": "5,12%"
+              },
+              {
+                "r": "Bandara",
+                "d": "6. > 20 mil",
+                "n": "64.000",
+                "f": "$87,61",
+                "t": "$15,79",
+                "m": "21,44%",
+                "w": "18,03%",
+                "z": "6,68%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "1. < 1 mil",
+                "n": "1.581.487",
+                "f": "$7,44",
+                "t": "$2,24",
+                "m": "32,31%",
+                "w": "30,08%",
+                "z": "4,19%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "2. 1–3 mil",
+                "n": "3.599.942",
+                "f": "$13,04",
+                "t": "$3,18",
+                "m": "26,61%",
+                "w": "24,37%",
+                "z": "3,52%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "3. 3–5 mil",
+                "n": "763.382",
+                "f": "$22,30",
+                "t": "$4,71",
+                "m": "23,77%",
+                "w": "21,12%",
+                "z": "5,06%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "4. 5–10 mil",
+                "n": "365.807",
+                "f": "$32,52",
+                "t": "$6,13",
+                "m": "22,58%",
+                "w": "18,84%",
+                "z": "11,43%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "5. 10–20 mil",
+                "n": "62.792",
+                "f": "$50,89",
+                "t": "$5,71",
+                "m": "0,00%",
+                "w": "11,21%",
+                "z": "50,60%"
+              },
+              {
+                "r": "Non-Bandara",
+                "d": "6. > 20 mil",
+                "n": "5.972",
+                "f": "$93,53",
+                "t": "$10,31",
+                "m": "0,00%",
+                "w": "11,02%",
+                "z": "59,01%"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Untuk menghindari distorsi pembagi kecil (fare mulai dari $0,01), metrik persentase tip dilaporkan menggunakan median dan rasio tertimbang SUM(tip)/SUM(fare). Hasilnya menunjukkan dua pola kuat pada Gambar 7.2 (panel kiri atas): pertama, meskipun tip dolar di bandara jauh lebih tinggi ($11,89 vs $3,33), persentase tip tertimbang Non-Bandara lebih tinggi (23,24%, median 26,45%) dibanding Bandara (20,99%, median 23,13%), dipicu rute jarak pendek < 1 mil yang memiliki weighted tip 30,08% (median 32,31%) akibat pembulatan tip minimum terminal; kedua, pada perjalanan jarak jauh Non-Bandara (> 10 mil), lebih dari separuh penumpang kartu kredit tidak memberi tip (zero-tip rate 50,60% pada 10–20 mil dan 59,01% pada > 20 mil, sehingga median tip = 0,00%), berbeda jauh dengan rute Bandara pada jarak setara yang tetap konsisten memberi tip (zero-tip hanya 5,12%–6,68%). Berdasarkan jam (A5_by_hour.csv), persentase tip Non-Bandara memuncak pada pukul 19:00 (25,20% tertimbang; median 28,04%) dan anjlok pada pukul 05:00 (15,84% tertimbang; zero-tip 20,29%), sedangkan rute Bandara paling stabil antara 18,22% (pukul 02:00) hingga 21,75% (pukul 11:00)."
+      },
+      {
+        "id": "A6",
+        "title": "A6. Dampak Kemacetan: Kecepatan Rata-Rata vs Tarif Efektif per Mil",
+        "business_question": "Q1 & Q2 — Bagaimana kemacetan menurunkan kecepatan rata-rata dan menaikkan biaya efektif per mil?",
+        "sample_size_n": "n = 9.075.541 perjalanan; uji korelasi Pearson stabil pada trip >= 0,5 mil (n = 8.744.695) (A6.csv & A6_by_hour.csv)",
+        "sql_excerpt": "SELECT time_slot, IF(is_weekend, 'Weekend', 'Weekday') AS day_type,\n  COUNT(*) AS n_trips, ROUND(AVG(avg_speed_mph), 2) AS avg_speed_mph,\n  ROUND(AVG(trip_duration_min / trip_distance), 2) AS avg_min_per_mile,\n  ROUND(SUM(fare_amount) / SUM(trip_distance), 2) AS weighted_fare_per_mile,\n  ROUND(APPROX_QUANTILES(fare_per_mile, 100)[OFFSET(50)], 2) AS median_fare_per_mile\nFROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\nGROUP BY 1, 2 ORDER BY weighted_fare_per_mile DESC;",
+        "tables": [
+          {
+            "table_title": "Kecepatan dan Tarif Efektif per Mil per Slot Waktu x Tipe Hari (A6.csv)",
+            "columns": [
+              "Slot Waktu",
+              "Tipe Hari",
+              "Jumlah Trip",
+              "Kecepatan Rata2 / Median (mph)",
+              "Menit per Mil",
+              "Tarif Efektif Tertimbang ($/mil)",
+              "Median Tarif ($/mil)",
+              "Mean Tarif Dist >= 0,5 mil ($/mil)"
+            ],
+            "rows": [
+              {
+                "slot": "Siang (10-15)",
+                "day": "Weekday",
+                "n": "2.111.978",
+                "spd": "9,50 / 8,02",
+                "mpm": "5,46",
+                "wfpm": "$6,02",
+                "mfpm": "$8,09",
+                "g05": "$8,32"
+              },
+              {
+                "slot": "Sore Sibuk (16-19)",
+                "day": "Weekday",
+                "n": "1.796.152",
+                "spd": "10,07 / 8,80",
+                "mpm": "5,20",
+                "wfpm": "$5,91",
+                "mfpm": "$7,60",
+                "g05": "$7,83"
+              },
+              {
+                "slot": "Pagi Sibuk (06-09)",
+                "day": "Weekday",
+                "n": "939.598",
+                "spd": "11,04 / 9,59",
+                "mpm": "4,92",
+                "wfpm": "$5,67",
+                "mfpm": "$7,25",
+                "g05": "$7,57"
+              },
+              {
+                "slot": "Malam/Dini Hari (20-05)",
+                "day": "Weekday",
+                "n": "1.664.178",
+                "spd": "13,71 / 11,47",
+                "mpm": "3,79",
+                "wfpm": "$5,17",
+                "mfpm": "$6,34",
+                "g05": "$6,63"
+              },
+              {
+                "slot": "Sore Sibuk (16-19)",
+                "day": "Weekend",
+                "n": "634.197",
+                "spd": "10,58 / 9,14",
+                "mpm": "4,92",
+                "wfpm": "$5,80",
+                "mfpm": "$7,42",
+                "g05": "$7,75"
+              },
+              {
+                "slot": "Siang (10-15)",
+                "day": "Weekend",
+                "n": "822.795",
+                "spd": "11,35 / 9,82",
+                "mpm": "4,61",
+                "wfpm": "$5,67",
+                "mfpm": "$7,17",
+                "g05": "$7,42"
+              },
+              {
+                "slot": "Malam/Dini Hari (20-05)",
+                "day": "Weekend",
+                "n": "933.717",
+                "spd": "12,95 / 11,21",
+                "mpm": "4,10",
+                "wfpm": "$5,39",
+                "mfpm": "$6,50",
+                "g05": "$6,87"
+              },
+              {
+                "slot": "Pagi Sibuk (06-09)",
+                "day": "Weekend",
+                "n": "172.926",
+                "spd": "16,66 / 13,71",
+                "mpm": "3,03",
+                "wfpm": "$4,83",
+                "mfpm": "$6,03",
+                "g05": "$6,30"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Mekanisme argometer waktu-dan-jarak TLC menghasilkan hubungan berbalik arah yang tegas antara kecepatan lalu lintas dan biaya per mil sebagaimana terlihat pada kurva berlawanan Gambar 7.2 (panel kanan atas). Pada seluruh baris, korelasi Pearson teredam oleh jarak ultra-pendek 0,01–0,49 mil (r = -0,0755), namun pada 8.744.695 perjalanan dengan trip_distance >= 0,5 mil muncul korelasi negatif kuat sebesar r = -0,5921. Slot terpadat adalah Siang Weekday (10–15) dengan kecepatan rata-rata hanya 9,50 mph (5,46 menit/mil) dan tarif efektif tertimbang tertinggi $6,02/mil (median $8,09/mil)—bahkan lebih lambat dan lebih mahal per mil daripada Sore Sibuk Weekday (10,07 mph; $5,91/mil)—sedangkan jam terlancar terjadi pukul 05:00 (19,57 mph; $4,41/mil) berbanding terbalik dengan pukul 17:00 (9,62 mph; $6,05/mil) dan pukul 11:00 (10,04 mph; $6,09/mil)."
+      },
+      {
+        "id": "A7",
+        "title": "A7. Komparasi Struktur Komponen Biaya: Rute Bandara vs Non-Bandara",
+        "business_question": "Q2 & Q3 — Bagaimana kontribusi tarif dasar, tol, tip, biaya kemacetan, dan biaya bandara pada masing-masing rute?",
+        "sample_size_n": "n = 9.075.541 perjalanan (8.170.452 Non-Bandara vs 905.089 Bandara; A7.csv)",
+        "sql_excerpt": "SELECT segment, COUNT(*) AS trip_count, ROUND(AVG(fare_amount), 2) AS avg_fare_usd,\n  ROUND(AVG(tip_amount), 2) AS avg_tip_usd, ROUND(AVG(tolls_amount), 2) AS avg_tolls_usd,\n  ROUND(AVG(congestion_surcharge), 2) AS avg_congestion_usd,\n  ROUND(AVG(Airport_fee), 2) AS avg_airport_fee_usd, ROUND(AVG(total_amount), 2) AS avg_total_usd\nFROM tagged GROUP BY segment;",
+        "tables": [
+          {
+            "table_title": "Dekomposisi Komponen Tagihan Per Perjalanan (A7.csv)",
+            "columns": [
+              "Segmen Rute",
+              "Jumlah Trip (%)",
+              "Jarak / Durasi",
+              "Tarif Dasar (%)",
+              "Tip (%)",
+              "Tol (%)",
+              "Kemacetan (%)",
+              "Biaya Bandara (%)",
+              "Extra + Pajak",
+              "Rata2 Total ($)",
+              "Total Pendapatan ($)"
+            ],
+            "rows": [
+              {
+                "seg": "Non-Bandara",
+                "n": "8.170.452 (90,03%)",
+                "jd": "2,19 mil / 13,34 mnt",
+                "fare": "$14,58 (66,44%)",
+                "tip": "$2,66 (12,12%)",
+                "tolls": "$0,08 (0,38%)",
+                "cong": "$2,24 (10,20%)",
+                "air": "$0,00 (0,00%)",
+                "ex": "$1,23 + $1,50",
+                "tot": "$21,95",
+                "rev": "$179.331.739,49"
+              },
+              {
+                "seg": "Bandara (Total)",
+                "n": "905.089 (9,97%)",
+                "jd": "13,43 mil / 35,67 mnt",
+                "fare": "$55,83 (72,01%)",
+                "tip": "$9,63 (12,42%)",
+                "tolls": "$4,73 (6,10%)",
+                "cong": "$1,54 (1,99%)",
+                "air": "$1,34 (1,72%)",
+                "ex": "$3,45 + $1,48",
+                "tot": "$77,53",
+                "rev": "$70.172.583,94"
+              },
+              {
+                "seg": "  ↳ JFK Airport",
+                "n": "486.649 (5,36%)",
+                "jd": "16,18 mil / 41,34 mnt",
+                "fare": "$64,62 (77,29%)",
+                "tip": "$9,75 (11,67%)",
+                "tolls": "$3,91 (4,68%)",
+                "cong": "$1,41 (1,69%)",
+                "air": "$1,40 (1,67%)",
+                "ex": "$1,43 + $1,49",
+                "tot": "$83,61",
+                "rev": "$40.688.016,99"
+              },
+              {
+                "seg": "  ↳ LaGuardia Airport",
+                "n": "364.236 (4,01%)",
+                "jd": "9,86 mil / 28,66 mnt",
+                "fare": "$43,13 (63,88%)",
+                "tip": "$9,20 (13,63%)",
+                "tolls": "$5,03 (7,44%)",
+                "cong": "$1,79 (2,65%)",
+                "air": "$1,30 (1,92%)",
+                "ex": "$6,12 + $1,49",
+                "tot": "$67,52",
+                "rev": "$24.594.025,37"
+              },
+              {
+                "seg": "  ↳ Bandara Lainnya",
+                "n": "31.140 (0,34%)",
+                "jd": "9,62 mil / 28,09 mnt",
+                "fare": "$42,25 (63,71%)",
+                "tip": "$8,79 (13,26%)",
+                "tolls": "$4,77 (7,20%)",
+                "cong": "$1,74 (2,62%)",
+                "air": "$1,75 (2,64%)",
+                "ex": "$6,18 + $1,50",
+                "tot": "$66,32",
+                "rev": "$2.065.137,05"
+              },
+              {
+                "seg": "  ↳ Newark Airport (EWR)",
+                "n": "23.064 (0,25%)",
+                "jd": "17,06 mil / 37,19 mnt",
+                "fare": "$89,10 (72,74%)",
+                "tip": "$14,76 (12,05%)",
+                "tolls": "$17,16 (14,01%)",
+                "cong": "$0,01 (0,01%)",
+                "air": "$0,01 (0,01%)",
+                "ex": "$0,42 + $1,00",
+                "tot": "$122,50",
+                "rev": "$2.825.404,53"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Meskipun rute Bandara hanya mencakup 9,97% dari total volume (905.089 trip), segmen ini menyumbang 28,12% dari total pendapatan kuartal pertama ($70,17 juta dari $249,50 juta) karena nilai tagihan rata-ratanya 3,53 kali lipat Non-Bandara ($77,53 vs $21,95; Gambar 7.2 panel kiri bawah). Struktur biayanya juga berbeda signifikan antar-bandara: Non-Bandara dibebani congestion_surcharge sebesar $2,24/trip (10,20% tagihan, nyaris tanpa tol $0,08); LaGuardia memiliki komponen extra tertinggi ($6,12/trip akibat LaGuardia Airport pickup/dropoff fee) dan porsi tip terbesar (13,63%); sedangkan Newark Airport (EWR) mencatat total rata-rata termahal $122,50/trip dengan beban tol lintas negara bagian (New York–New Jersey) mencapai $17,16/trip (14,01% dari tagihan)."
+      },
+      {
+        "id": "A8",
+        "title": "A8. Top 3 Rute Origin–Destination per Borough & Tren Harian MA-7 Q1 2024",
+        "business_question": "Q1 & Q3 — Bagaimana koridor rute utama tiap borough serta tren pergerakan harian dan hari libur selama Q1 2024?",
+        "sample_size_n": "Tren harian MA-7: n = 9.075.541 (91 hari, 1 Jan–31 Mar 2024); Top 3 OD: rute dengan PUBorough & DOBorough terpetakan (n = 9.046.616 PUBorough diketahui; A8.csv & A8_daily_ma7.csv)",
+        "sql_excerpt": "WITH ranked AS (\n  SELECT PUBorough, PUZone, DOZone, DOBorough, COUNT(*) AS trip_count,\n    DENSE_RANK() OVER (PARTITION BY PUBorough ORDER BY COUNT(*) DESC) AS route_rank\n  FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips`\n  WHERE PUBorough NOT IN ('Unknown','N/A') AND DOBorough NOT IN ('Unknown','N/A')\n  GROUP BY 1,2,3,4\n)\nSELECT * FROM ranked WHERE route_rank <= 3;\n-- BigQuery melarang alias window CTE pada QUALIFY; penyaringan memakai WHERE pada outer SELECT.",
+        "tables": [
+          {
+            "table_title": "Rute Origin–Destination Teratas per Borough Penjemputan (A8.csv)",
+            "columns": [
+              "PUBorough",
+              "Rank",
+              "Zona Asal (PUZone)",
+              "Zona Tujuan (DOZone)",
+              "DOBorough",
+              "Jumlah Trip",
+              "Pangsa dlm Borough",
+              "Jarak / Durasi",
+              "Rata2 Total ($)",
+              "Pendapatan ($)"
+            ],
+            "rows": [
+              {
+                "b": "Manhattan",
+                "rk": "1",
+                "pu": "Upper East Side South",
+                "do": "Upper East Side North",
+                "db": "Manhattan",
+                "n": "62.710",
+                "pct": "0,77%",
+                "jd": "1,06 mil / 7,16 mnt",
+                "tot": "$15,60",
+                "rev": "$978.498,69"
+              },
+              {
+                "b": "Manhattan",
+                "rk": "2",
+                "pu": "Upper East Side North",
+                "do": "Upper East Side South",
+                "db": "Manhattan",
+                "n": "55.609",
+                "pct": "0,68%",
+                "jd": "1,05 mil / 7,97 mnt",
+                "tot": "$16,02",
+                "rev": "$890.905,59"
+              },
+              {
+                "b": "Manhattan",
+                "rk": "3",
+                "pu": "Upper East Side North",
+                "do": "Upper East Side North",
+                "db": "Manhattan",
+                "n": "43.710",
+                "pct": "0,54%",
+                "jd": "0,65 mil / 4,84 mnt",
+                "tot": "$13,09",
+                "rev": "$572.143,16"
+              },
+              {
+                "b": "Queens",
+                "rk": "1",
+                "pu": "JFK Airport",
+                "do": "Times Sq/Theatre District",
+                "db": "Manhattan",
+                "n": "18.694",
+                "pct": "2,48%",
+                "jd": "18,00 mil / 53,59 mnt",
+                "tot": "$94,18",
+                "rev": "$1.760.524,87"
+              },
+              {
+                "b": "Queens",
+                "rk": "2",
+                "pu": "LaGuardia Airport",
+                "do": "Times Sq/Theatre District",
+                "db": "Manhattan",
+                "n": "17.274",
+                "pct": "2,29%",
+                "jd": "10,31 mil / 36,58 mnt",
+                "tot": "$76,80",
+                "rev": "$1.326.584,41"
+              },
+              {
+                "b": "Queens",
+                "rk": "3",
+                "pu": "LaGuardia Airport",
+                "do": "Midtown Center",
+                "db": "Manhattan",
+                "n": "10.409",
+                "pct": "1,38%",
+                "jd": "10,02 mil / 33,47 mnt",
+                "tot": "$74,21",
+                "rev": "$772.461,14"
+              },
+              {
+                "b": "Brooklyn",
+                "rk": "1",
+                "pu": "Cobble Hill",
+                "do": "Brooklyn Heights",
+                "db": "Brooklyn",
+                "n": "268",
+                "pct": "0,31%",
+                "jd": "0,67 mil / 7,13 mnt",
+                "tot": "$11,32",
+                "rev": "$3.034,95"
+              },
+              {
+                "b": "Brooklyn",
+                "rk": "2",
+                "pu": "Park Slope",
+                "do": "Park Slope",
+                "db": "Brooklyn",
+                "n": "259",
+                "pct": "0,30%",
+                "jd": "0,96 mil / 7,32 mnt",
+                "tot": "$14,43",
+                "rev": "$3.736,32"
+              },
+              {
+                "b": "Brooklyn",
+                "rk": "3",
+                "pu": "Williamsburg (North Side)",
+                "do": "Greenpoint",
+                "db": "Brooklyn",
+                "n": "256",
+                "pct": "0,30%",
+                "jd": "1,17 mil / 7,40 mnt",
+                "tot": "$13,46",
+                "rev": "$3.446,20"
+              },
+              {
+                "b": "Bronx",
+                "rk": "1",
+                "pu": "Mott Haven/Port Morris",
+                "do": "East Harlem North",
+                "db": "Manhattan",
+                "n": "84",
+                "pct": "0,40%",
+                "jd": "1,55 mil / 11,04 mnt",
+                "tot": "$15,58",
+                "rev": "$1.308,37"
+              },
+              {
+                "b": "Staten Island",
+                "rk": "1",
+                "pu": "Arrochar/Fort Wadsworth",
+                "do": "Bay Ridge",
+                "db": "Brooklyn",
+                "n": "10",
+                "pct": "7,04%",
+                "jd": "2,69 mil / 5,16 mnt",
+                "tot": "$16,14",
+                "rev": "$161,42"
+              },
+              {
+                "b": "EWR",
+                "rk": "1",
+                "pu": "Newark Airport",
+                "do": "Newark Airport",
+                "db": "EWR",
+                "n": "26",
+                "pct": "47,27%",
+                "jd": "4,09 mil / 8,83 mnt",
+                "tot": "$66,89",
+                "rev": "$1.739,06"
+              }
+            ]
+          },
+          {
+            "table_title": "Ringkasan Tren Harian & Hari Libur Federal AS Q1 2024 (A8_daily_ma7.csv, 91 Hari)",
+            "columns": [
+              "Indikator / Tanggal Khusus",
+              "Nilai Terobservasi",
+              "Keterangan"
+            ],
+            "rows": [
+              {
+                "ind": "Rata-Rata Harian Bulanan (Jan -> Feb -> Mar)",
+                "val": "91.237,3 -> 98.562,4 -> 109.318,5 trip/hari",
+                "ket": "Tren ekspansi musiman +19,82% dari Januari ke Maret 2024"
+              },
+              {
+                "ind": "7-Day Moving Average (MA-7) Min & Max",
+                "val": "82.753,9 (7 Jan) s.d. 112.575,7 (15 Mar)",
+                "ket": "Tren kenaikan bertahap pasca musim dingin awal tahun (Gambar 7.2 kanan bawah)"
+              },
+              {
+                "ind": "Hari Tersibuk (Puncak Q1 2024)",
+                "val": "14 Mar 2024 (Kamis): 129.028 trip",
+                "ket": "Pendapatan harian tertinggi $3.705.199,06"
+              },
+              {
+                "ind": "Hari Tersepi (Minimum Q1 2024)",
+                "val": "7 Jan 2024 (Minggu): 64.231 trip",
+                "ket": "Pendapatan harian terendah $1.839.828,66"
+              },
+              {
+                "ind": "1 Jan 2024 (New Year's Day — Senin)",
+                "val": "74.376 trip ($2.300.870,50)",
+                "ket": "Lebih rendah dari rata-rata Januari namun tarif/trip tinggi ($30,94; 4,30 mil)"
+              },
+              {
+                "ind": "15 Jan 2024 (MLK Jr. Day — Senin)",
+                "val": "73.617 trip ($2.107.890,92)",
+                "ket": "Penurunan aktivitas komuter Senin hari libur"
+              },
+              {
+                "ind": "19 Feb 2024 (Presidents' Day — Senin)",
+                "val": "72.156 trip ($2.131.346,71)",
+                "ket": "Titik lembah lokal Februari sebelum akselerasi Maret"
+              }
+            ]
+          }
+        ],
+        "interpretation": "Koridor rute teratas memperlihatkan pemisahan fungsi antar-borough: di Manhattan didominasi perjalanan mikro jarak ~1 mil bolak-balik Upper East Side South <-> Upper East Side North (62.710 dan 55.609 trip; ~$15,60–$16,02), sedangkan Queens didominasi rute eksternal berpendapatan tinggi dari JFK Airport menuju Times Sq/Theatre District (18.694 trip; rata-rata 18,00 mil, 53,59 menit, $94,18/trip, pendapatan $1,76 juta) serta LaGuardia menuju Times Sq dan Midtown Center. Secara temporal selama 91 hari Q1 2024 (Gambar 7.2 panel kanan bawah), tren harian menunjukkan pertumbuhan musiman yang kuat sebesar +19,82% dari rata-rata Januari (91.237,3 trip/hari) ke Maret (109.318,5 trip/hari) dengan puncak harian 14 Maret (129.028 trip; $3,71 juta), diselingi tiga penurunan tajam pada hari libur federal Senin (1 Jan, 15 Jan, dan 19 Feb)."
+      }
+    ]
+  },
+  "section_7_3_performa_dan_optimasi": {
+    "heading": "7.3 Evaluasi Performa dan Optimasi",
+    "figure_path": "outputs/figures/stage7_benchmark_and_ml.png",
+    "figure_caption": "Gambar 7.3 Panel kiri: perbandingan pemindaian data BigQuery tanpa optimasi vs dengan partisi RANGE_BUCKET dan clustering pada dua skenario benchmark; Panel kanan: tingkat kepentingan tujuh fitur non-leakage pada model GBTRegressor PySpark MLlib.",
+    "methodology": "Evaluasi optimasi dilakukan pada target irisan 1 minggu di Februari 2024 (2024-02-01 s.d. 2024-02-07 / pickup_day_of_year 32..38, PUBorough = 'Queens', payment_type = 1) dengan membandingkan tabel baseline tanpa partisi dan tanpa clustering (fact_taxi_trips_unopt) melawan tabel teroptimasi PARTITION BY RANGE_BUCKET(pickup_day_of_year, 1..92) + CLUSTER BY (PUBorough, payment_type) (fact_taxi_trips). Setiap query dieksekusi sebanyak 3 kali berturut-turut dengan use_query_cache = False (seluruh 12 eksekusi tercatat cache_hit = false) guna mengukur penghematan byte terproses, durasi dinding (wall-clock), porsi kuota 1 TiB/bulan Sandbox, dan kesetaraan hasil.",
+    "pairs": [
+      {
+        "pair_id": "Pair 1 — Full Optimization (SELECT * vs Partition + Cluster + Column Pruning 5 Kolom)",
+        "sql_before": "SELECT * FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips_unopt` WHERE pickup_date BETWEEN DATE '2024-02-01' AND DATE '2024-02-07' AND PUBorough = 'Queens' AND payment_type = 1 ORDER BY pickup_date, pickup_hour, total_amount DESC LIMIT 50;",
+        "sql_after": "SELECT pickup_date, pickup_hour, PUZone, total_amount, tip_pct FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips` WHERE pickup_day_of_year BETWEEN 32 AND 38 AND PUBorough = 'Queens' AND payment_type = 1 ORDER BY pickup_date, pickup_hour, total_amount DESC LIMIT 50;",
+        "rows_returned": 50,
+        "output_equivalence_verified": true,
+        "runs_summary": {
+          "before_runs_sec": [1.947, 1.447, 1.394],
+          "after_runs_sec": [1.842, 1.337, 1.436],
+          "before_job_ids": [
+            "ebf8d32c-0bdf-4c43-b65f-c9de161ec770",
+            "fa5a4f5f-1808-4467-aad7-9fb1ecc6752b",
+            "e16f91d5-ed03-4264-9883-dec9202a07c9"
+          ],
+          "after_job_ids": [
+            "1b308406-0bff-4d6f-a4a6-7f37ca94fff9",
+            "7b245437-8cc8-4ae7-bbc9-afbba2729bd3",
+            "af4ad3d3-7304-4bd1-bfd8-08444c8270b8"
+          ]
+        }
+      },
+      {
+        "pair_id": "Pair 2 — Isolasi Efek Partisi & Cluster (6 Kolom Agregasi Identik Tanpa SELECT *)",
+        "sql_before": "SELECT pickup_hour, COUNT(*) AS trips, ROUND(AVG(total_amount), 2) AS avg_total, ROUND(SUM(tip_amount) / SUM(fare_amount) * 100.0, 2) AS weighted_tip_pct FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips_unopt` WHERE pickup_date BETWEEN DATE '2024-02-01' AND DATE '2024-02-07' AND PUBorough = 'Queens' AND payment_type = 1 GROUP BY pickup_hour ORDER BY pickup_hour;",
+        "sql_after": "SELECT pickup_hour, COUNT(*) AS trips, ROUND(AVG(total_amount), 2) AS avg_total, ROUND(SUM(tip_amount) / SUM(fare_amount) * 100.0, 2) AS weighted_tip_pct FROM `acefile-481917.nyc_taxi_dw.fact_taxi_trips` WHERE pickup_day_of_year BETWEEN 32 AND 38 AND PUBorough = 'Queens' AND payment_type = 1 GROUP BY pickup_hour ORDER BY pickup_hour;",
+        "rows_returned": 24,
+        "output_equivalence_verified": true,
+        "runs_summary": {
+          "before_runs_sec": [1.309, 1.423, 1.473],
+          "after_runs_sec": [1.492, 1.581, 1.496],
+          "before_job_ids": [
+            "e342a652-110d-4b8a-ad9f-68c21915f6cb",
+            "cb606a4c-afef-49c8-86d2-d9bf167b53b3",
+            "b3a952f0-0483-49fa-b747-df2eb5e4279a"
+          ],
+          "after_job_ids": [
+            "34f83507-046f-47b7-9797-dff3eeef5cda",
+            "c042472f-c908-4414-89d2-e644b23476ad",
+            "08046a6c-8be3-4001-a08f-9d09e5a3c3e4"
+          ]
+        }
+      }
+    ],
+    "comparison_table": {
+      "columns": [
+        "Skenario Benchmark",
+        "Sebelum Optimasi",
+        "Sesudah Optimasi",
+        "Reduksi Data (%)",
+        "Durasi Rata2 Sebelum -> Sesudah",
+        "Porsi Kuota 1 TiB / Biaya Hipotetis On-Demand"
+      ],
+      "rows": [
+        {
+          "skenario": "Pair 1: Full Optimization (SELECT * vs 5 Kolom + Partisi + Cluster)",
+          "before": "2.662,889 MB (2.792.241.644 B)",
+          "after": "36,292 MB (38.055.440 B)",
+          "reduksi": "-98,64% (hemat 2.626,597 MB)",
+          "waktu": "1,596 dtk -> 1,538 dtk (1,04x)",
+          "kuota": "0,254% -> 0,0035% | $0,015872 -> $0,000216 (Sandbox Rp 0)"
+        },
+        {
+          "skenario": "Pair 2: Isolasi Partisi & Cluster (6 Kolom Identik Tanpa SELECT *)",
+          "before": "508,207 MB (532.893.552 B)",
+          "after": "28,287 MB (29.660.886 B)",
+          "reduksi": "-94,43% (hemat 479,920 MB)",
+          "waktu": "1,402 dtk -> 1,523 dtk (0,92x)",
+          "kuota": "0,0485% -> 0,0027% | $0,003029 -> $0,000169 (Sandbox Rp 0)"
+        }
+      ]
+    },
+    "interpretation": "Hasil benchmark pada Gambar 7.3 (panel kiri) membuktikan efisiensi luar biasa dari strategi penyimpanan kolumnar dan partisi: pada Pair 1, kombinasi column pruning (menghindari SELECT *), partition pruning (7 dari 91 partisi), dan clustering menekan data yang dipindai sebesar 98,64% dari 2.662,889 MB menjadi 36,292 MB. Ketika efek proyeksi kolom diisolasi sepenuhnya pada Pair 2 dengan 6 kolom identik, partisi RANGE_BUCKET dan clustering PUBorough/payment_type tetap menurunkan pemindaian sebesar 94,43% dari 508,207 MB menjadi 28,287 MB dengan keluaran 24 baris yang 100% identik. Durasi eksekusi dinding bertahan konstan di kisaran 1,40–1,60 detik karena pada pemindaian di bawah 3 GB waktu respons didominasi overhead penjadwalan worker serverless Dremel, bukan transfer data; namun penghematan 94%–98% byte sangat krusial untuk menjaga konsumsi tetap di bawah kuota gratis 1 TiB/bulan BigQuery Sandbox (0,0027%–0,0035% per query)."
+  },
+  "section_7_4_pemodelan_ml": {
+    "heading": "7.4 Pemodelan Prediksi Tarif Total (PySpark MLlib)",
+    "figure_path": "outputs/figures/stage7_benchmark_and_ml.png",
+    "target_column": "total_amount",
+    "non_leakage_policy": "Pemodelan memprediksi total_amount hanya menggunakan tujuh fitur yang tersedia dari karakteristik rute dan konteks perjalanan (trip_distance, trip_duration_min, pickup_hour, is_weekend, is_airport_trip [LocationID 1/132/138 saja], PUBorough, dan passenger_count). Seluruh kolom penyusun tagihan pasca-perjalanan (fare_amount, tip_amount, tolls_amount, extra, mta_tax, congestion_surcharge, Airport_fee, improvement_surcharge) dikecualikan secara ketat untuk mencegah data leakage.",
+    "sampling_table": {
+      "columns": [
+        "Set Data",
+        "Jumlah Baris",
+        "Rata-Rata total_amount ($)",
+        "Simpangan Baku total_amount ($)",
+        "Rata-Rata trip_distance (mil)"
+      ],
+      "rows": [
+        {
+          "set": "Populasi Bersih Q1 2024",
+          "rows": "9.075.541 (100%)",
+          "mean_tot": "$27,4920",
+          "std_tot": "$21,3180",
+          "mean_dist": "3,3090"
+        },
+        {
+          "set": "Sampel Acak Terkontrol 6% (seed=42)",
+          "rows": "544.352 (~6,00%)",
+          "mean_tot": "$27,5232",
+          "std_tot": "$21,3502",
+          "mean_dist": "3,3158"
+        },
+        {
+          "set": "Split Pelatihan (80%) / Pengujian (20%)",
+          "rows": "435.355 latih / 108.997 uji",
+          "mean_tot": "—",
+          "std_tot": "—",
+          "mean_dist": "—"
+        }
+      ]
+    },
+    "model_comparison_table": {
+      "columns": [
+        "Model PySpark MLlib",
+        "Hyperparameter",
+        "RMSE Test ($)",
+        "MAE Test ($)",
+        "R2 Test",
+        "Waktu Latih (dtk)"
+      ],
+      "rows": [
+        {
+          "model": "LinearRegression (Baseline)",
+          "params": "maxIter=50, regParam=0.01",
+          "rmse": "$6,5777",
+          "mae": "$3,3627",
+          "r2": "0,9036",
+          "time": "6,31"
+        },
+        {
+          "model": "GBTRegressor (Non-Linear)",
+          "params": "maxIter=25, maxDepth=6, stepSize=0.1, maxBins=32",
+          "rmse": "$6,6342",
+          "mae": "$2,9334",
+          "r2": "0,9019",
+          "time": "25,15"
+        }
+      ]
+    },
+    "feature_importance_table": {
+      "columns": [
+        "Peringkat",
+        "Nama Fitur Non-Leakage",
+        "Bobot Kepentingan (Gini/Gain)",
+        "Persentase (%)"
+      ],
+      "rows": [
+        {
+          "rk": "1",
+          "feat": "trip_distance",
+          "imp": "0,8483",
+          "pct": "84,83%"
+        },
+        {
+          "rk": "2",
+          "feat": "trip_duration_min",
+          "imp": "0,0585",
+          "pct": "5,85%"
+        },
+        {
+          "rk": "3",
+          "feat": "pickup_hour",
+          "imp": "0,0413",
+          "pct": "4,13%"
+        },
+        {
+          "rk": "4",
+          "feat": "PUBorough",
+          "imp": "0,0213",
+          "pct": "2,13%"
+        },
+        {
+          "rk": "5",
+          "feat": "is_airport_trip",
+          "imp": "0,0122",
+          "pct": "1,22%"
+        },
+        {
+          "rk": "6",
+          "feat": "passenger_count",
+          "imp": "0,0112",
+          "pct": "1,12%"
+        },
+        {
+          "rk": "7",
+          "feat": "is_weekend",
+          "imp": "0,0072",
+          "pct": "0,72%"
+        }
+      ]
+    },
+    "interpretation": "Sampel acak 6% (n = 544.352, seed = 42; total runtime skrip 59,84 detik) terbukti merepresentasikan distribusi populasi 9.075.541 trip secara akurat (selisih rata-rata total_amount hanya $0,0312 atau 0,11%). Kedua model mencapai koefisien determinasi R2 > 0,90 tanpa satu pun fitur kebocoran harga, menunjukkan bahwa total tagihan sangat deterministik terhadap parameter fisik perjalanan. Menariknya, terdapat trade-off metrik antara keduanya: GBTRegressor menurunkan kesalahan absolut rata-rata (MAE) sebesar 12,77% dari $3,3627 menjadi $2,9334 karena mampu menangkap ambang tarif tetap bandara dan surcharge jam sibuk non-linear, sementara LinearRegression unggul tipis pada RMSE ($6,5777 vs $6,6342) dan R2 (0,9036 vs 0,9019) karena ekstrapolasi linear lebih mulus pada segelintir perjalanan berjarak sangat jauh (> 30 mil) di atas kedalaman pohon 6. Sesuai aturan argometer TLC, GBTRegressor mengonfirmasi trip_distance sebagai prediktor dominan (84,83%), diikuti trip_duration_min (5,85%) dan pickup_hour (4,13%) (Gambar 7.3 panel kanan)."
+  },
+  "section_7_5_artefak_dashboard": {
+    "heading": "7.5 Persiapan Data Kubus Ringkas untuk Dashboard Interaktif",
+    "intro": "Untuk mendukung kinerja dashboard Streamlit pada Tahap 8 agar berjalan cepat tanpa kueri berulang ke cloud dan tetap ringan di bawah batas 10 MB di repositori Git, seluruh data diagregasikan menjadi lima berkas Apache Parquet terkompresi dan satu berkas metadata JSON di direktori dashboard/data/ dengan total ukuran hanya 0,485 MB (496,6 KB untuk Parquet).",
+    "columns": [
+      "Nama Berkas",
+      "Dimensi",
+      "Ukuran",
+      "Kegunaan di Dashboard"
+    ],
+    "rows": [
+      {
+        "file": "daily_cube.parquet",
+        "dim": "4.199 baris x 26 kolom",
+        "size": "229,84 KB",
+        "use": "KPI utama, tren harian & MA-7, filter tanggal/borough/pembayaran/bandara"
+      },
+      {
+        "file": "hourly_cube.parquet",
+        "dim": "1.722 baris x 19 kolom",
+        "size": "128,35 KB",
+        "use": "Pola jam sibuk (A1), profil kecepatan vs tarif/mil (A6), dan tip per jam"
+      },
+      {
+        "file": "zone_pickup_cube.parquet",
+        "dim": "2.544 baris x 10 kolom",
+        "size": "83,50 KB",
+        "use": "Peringkat top zona penjemputan (A3) yang dinamis mengikuti filter"
+      },
+      {
+        "file": "od_top_routes.parquet",
+        "dim": "746 baris x 11 kolom",
+        "size": "25,08 KB",
+        "use": "Eksplorasi rute Origin–Destination utama per borough (A8)"
+      },
+      {
+        "file": "distance_tip_cube.parquet",
+        "dim": "1.474 baris x 13 kolom",
+        "size": "29,89 KB",
+        "use": "Analisis tip kartu kredit menurut kategori jarak x rute bandara (A5)"
+      },
+      {
+        "file": "metadata.json",
+        "dim": "Ringkasan KPI, Benchmark & ML",
+        "size": "< 6 KB",
+        "use": "Memuat hasil benchmark 7.3, metrik ML 7.4, dan KPI baseline terverifikasi"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+PUBorough,route_rank,PUZone,DOZone,DOBorough,trip_count,pct_within_borough,avg_distance_mi,avg_duration_min,avg_total_usd,total_revenue_usd
+Manhattan,1,Upper East Side South,Upper East Side North,Manhattan,62710,0.77,1.06,7.16,15.6,978498.69
+Manhattan,2,Upper East Side North,Upper East Side South,Manhattan,55609,0.68,1.05,7.97,16.02,890905.59
+Manhattan,3,Upper East Side North,Upper East Side North,Manhattan,43710,0.54,0.65,4.84,13.09,572143.16
+Queens,1,JFK Airport,Times Sq/Theatre District,Manhattan,18694,2.48,18.0,53.59,94.18,1760524.87
+Queens,2,LaGuardia Airport,Times Sq/Theatre District,Manhattan,17274,2.29,10.31,36.58,76.8,1326584.41
+Queens,3,LaGuardia Airport,Midtown Center,Manhattan,10409,1.38,10.02,33.47,74.21,772461.14
+Brooklyn,1,Cobble Hill,Brooklyn Heights,Brooklyn,268,0.31,0.67,7.13,11.32,3034.95
+Brooklyn,2,Park Slope,Park Slope,Brooklyn,259,0.3,0.96,7.32,14.43,3736.32
+Brooklyn,3,Williamsburg (North Side),Greenpoint,Brooklyn,256,0.3,1.17,7.4,13.46,3446.2
+Bronx,1,Mott Haven/Port Morris,East Harlem North,Manhattan,84,0.4,1.55,11.04,15.58,1308.37
+Bronx,2,Mott Haven/Port Morris,Central Harlem North,Manhattan,83,0.4,1.67,15.03,15.71,1303.93
+Bronx,3,Mott Haven/Port Morris,Mott Haven/Port Morris,Bronx,73,0.35,0.74,6.78,13.5,985.77
+Bronx,3,West Concourse,Central Harlem North,Manhattan,73,0.35,1.53,13.93,14.81,1080.84
+Staten Island,1,Arrochar/Fort Wadsworth,Bay Ridge,Brooklyn,10,7.04,2.69,5.16,16.14,161.42
+Staten Island,2,Arrochar/Fort Wadsworth,Sunset Park West,Brooklyn,4,2.82,5.59,12.41,16.67,66.68
+Staten Island,2,Arrochar/Fort Wadsworth,Red Hook,Brooklyn,4,2.82,8.65,19.87,16.87,67.49
+Staten Island,2,Bloomfield/Emerson Hill,Stuy Town/Peter Cooper Village,Manhattan,4,2.82,17.78,48.01,122.25,489.0
+Staten Island,3,Bloomfield/Emerson Hill,Heartland Village/Todt Hill,Staten Island,3,2.11,2.44,10.23,17.35,52.05
+Staten Island,3,Arrochar/Fort Wadsworth,West Chelsea/Hudson Yards,Manhattan,3,2.11,15.29,51.39,120.93,362.8
+EWR,1,Newark Airport,Newark Airport,EWR,26,47.27,4.09,8.83,66.89,1739.06
+EWR,2,Newark Airport,Clinton East,Manhattan,3,5.45,17.97,43.25,101.71,305.14
+EWR,2,Newark Airport,LaGuardia Airport,Queens,3,5.45,31.94,48.81,154.07,462.2
+EWR,2,Newark Airport,JFK Airport,Queens,3,5.45,38.87,66.67,250.77,752.31
+EWR,3,Newark Airport,Arrochar/Fort Wadsworth,Staten Island,2,3.64,18.56,40.02,114.46,228.92
+EWR,3,Newark Airport,Midtown Center,Manhattan,2,3.64,17.63,62.23,126.91,253.82

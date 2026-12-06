@@ -1,0 +1,6 @@
+payment_type,payment_label,trip_count,pct_trips,total_revenue_usd,pct_revenue,avg_fare_usd,avg_tip_usd,avg_total_usd,median_total_usd,positive_tip_trips,positive_tip_rate_pct
+1,Credit Card,7097497,78.2,201478941.38,80.75,18.61,4.19,28.39,21.0,6750810,95.12
+2,Cash,1250402,13.78,29914735.71,11.99,18.66,0.0,23.92,17.1,58,0.0
+0,Flex Fare / Tidak Tercatat,628246,6.92,15612984.14,6.26,19.64,1.07,24.85,21.61,149346,23.77
+4,Dispute,70293,0.77,1817003.61,0.73,20.34,0.01,25.85,17.1,69,0.1
+3,No Charge,29103,0.32,680658.59,0.27,18.18,0.01,23.39,15.8,25,0.09

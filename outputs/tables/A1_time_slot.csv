@@ -1,0 +1,5 @@
+time_slot,hours_in_slot,trip_count,pct_trips,avg_trips_per_hour_of_slot,avg_distance_mi,avg_duration_min,avg_speed_mph,avg_total_usd,total_revenue_usd,pct_revenue
+Siang (10-15),6,2934773,32.34,489128.8,3.2,16.74,10.02,27.19,79807197.68,31.99
+Malam/Dini Hari (20-05),10,2597895,28.63,259789.5,3.57,13.92,13.43,27.55,71566551.17,28.68
+Sore Sibuk (16-19),4,2430349,26.78,607587.3,3.12,15.97,10.2,28.26,68685788.64,27.53
+Pagi Sibuk (06-09),4,1112524,12.26,278131.0,3.38,15.45,11.92,26.47,29444785.94,11.8

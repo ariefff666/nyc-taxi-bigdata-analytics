@@ -1,0 +1,8 @@
+day_of_week,day_name,is_weekend,num_days,trip_count,avg_trips_per_day,avg_distance_mi,avg_duration_min,avg_total_usd,avg_revenue_per_day_usd
+1,Sunday,True,13,1149813,88447.2,3.7,14.45,27.86,2464545.29
+2,Monday,False,13,1076917,82839.8,3.7,15.51,28.97,2400196.98
+3,Tuesday,False,13,1237428,95186.8,3.24,15.73,27.59,2626027.72
+4,Wednesday,False,13,1362080,104775.4,3.17,16.14,27.63,2894916.18
+5,Thursday,False,13,1470037,113079.8,3.23,16.55,27.94,3158921.65
+6,Friday,False,13,1365444,105034.2,3.26,15.87,27.52,2890596.42
+7,Saturday,True,13,1413822,108755.5,3.02,14.54,25.35,2757436.02

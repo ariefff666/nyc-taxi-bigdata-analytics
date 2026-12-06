@@ -1,0 +1,11 @@
+PULocationID,PUBorough,PUZone,trip_count,pct_trips,avg_distance_mi,avg_duration_min,avg_fare_usd,avg_total_usd,total_revenue_usd
+161,Manhattan,Midtown Center,435699,4.8,2.37,14.43,15.86,24.34,10605669.59
+237,Manhattan,Upper East Side South,423960,4.67,1.77,11.4,12.71,20.16,8548828.89
+236,Manhattan,Upper East Side North,401569,4.42,1.94,11.63,13.23,20.66,8297331.12
+132,Queens,JFK Airport,401281,4.42,16.12,40.12,63.66,82.15,32965526.47
+162,Manhattan,Midtown East,323665,3.57,2.3,13.91,15.43,23.75,7686780.17
+230,Manhattan,Times Sq/Theatre District,315258,3.47,3.03,15.71,18.29,27.32,8612470.55
+186,Manhattan,Penn Station/Madison Sq West,307033,3.38,2.3,16.01,16.57,24.61,7557588.62
+142,Manhattan,Lincoln Square East,303181,3.34,2.16,12.1,13.87,21.57,6538463.93
+138,Queens,LaGuardia Airport,275556,3.04,9.73,28.45,42.73,67.08,18483047.64
+239,Manhattan,Upper West Side South,269881,2.97,2.18,11.95,13.92,21.53,5809467.94

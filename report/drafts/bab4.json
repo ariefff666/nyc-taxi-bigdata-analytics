@@ -3,10 +3,8 @@
     "stage": 4,
     "chapter": "Bab 4",
     "title": "Bab 4. Ekstraksi dan Penyimpanan Data (Tahap 4)",
-    "status": "complete_pending_bq_screenshot",
-    "sync_after_stage5_and_6": [
-      "stage4_bq_storage_screenshot"
-    ],
+    "status": "complete",
+    "sync_after_stage5_and_6": [],
     "bq_project_id": "acefile-481917",
     "bq_dataset_id": "nyc_taxi_dw",
     "bq_location": "US",
@@ -75,11 +73,14 @@
     "ddl_file": "src/storage/schema_ddl.sql",
     "setup_script": "src/storage/setup_bigquery.py",
     "screenshot_path": "outputs/screenshots/stage4_bq_storage.png",
-    "screenshot_status": "pending_user_upload_and_capture",
+    "screenshot_caption": "Gambar 4.2 Tangkapan layar halaman Details tabel fact_taxi_trips pada konsol Google BigQuery Sandbox (acefile-481917.nyc_taxi_dw) yang menunjukkan 9.075.541 baris, 91 partisi RANGE_BUCKET, 2,6 GB ukuran logis, dan 169,39 MB ukuran fisik terkompresi Capacitor.",
+    "secondary_screenshot_path": "outputs/screenshots/stage4_bq_table.png",
+    "secondary_screenshot_caption": "Gambar 4.3 Daftar seluruh lima tabel pada dataset nyc_taxi_dw (dim_calendar, fact_taxi_trips, fact_taxi_trips_unopt, taxi_zone_lookup, yellow_taxi_clean) beserta masa retensi Sandbox hingga 4 Februari 2027.",
+    "screenshot_status": "verified_present",
     "intro": "Skema gudang data pada BigQuery Sandbox (acefile-481917.nyc_taxi_dw, lokasi US) didefinisikan secara penuh pada berkas src/storage/schema_ddl.sql dengan mengisolasi seluruh objek riset dari dataset lain yang sudah ada di project yang sama.",
     "paragraphs": [
-      "Untuk menjaga akurasi waktu operasional argometer di New York City tanpa pergeseran offset zona waktu lokal mesin pengolah (+07:00 WIB), kolom tpep_pickup_datetime dan tpep_dropoff_datetime pada BigQuery didefinisikan bertipe DATETIME (selaras dengan timestamp_ntz pada berkas Parquet NYC TLC), bukan TIMESTAMP ber-zona waktu UTC. Sesuai kebijakan gratis Google BigQuery Sandbox [5], seluruh tabel yang dibuat pada dataset ini memiliki masa retensi bawaan selama 60 hari—terverifikasi langsung dari metadata API pada outputs/metrics/stage4_bq_storage.json yang mencatat masa kedaluwarsa hingga 4 Februari 2027 (60 hari sejak 6 Desember 2026). Pada fact_taxi_trips, partisi dirancang memakai Integer Range Partitioning (RANGE_BUCKET pada pickup_day_of_year 1–91) karena partisi berbasis DATE pada mode Sandbox otomatis kedaluwarsa 60 hari dari nilai tanggal (sehingga data historis 2024 langsung terhapus).",
-      "Seluruh lima tabel gudang data pada dataset acefile-481917.nyc_taxi_dw (taxi_zone_lookup, dim_calendar, yellow_taxi_clean, fact_taxi_trips, dan fact_taxi_trips_unopt) telah berhasil dimuat dan diverifikasi jumlah barisnya di BigQuery Sandbox (total 27.226.979 baris antar-tabel, 6,5195 GiB logis). Tangkapan layar konsol BigQuery (outputs/screenshots/stage4_bq_storage.png) menampilkan bukti visual tabel-tabel tersebut."
+      "Untuk menjaga akurasi waktu operasional argometer di New York City tanpa pergeseran offset zona waktu lokal mesin pengolah (+07:00 WIB), kolom tpep_pickup_datetime dan tpep_dropoff_datetime pada BigQuery didefinisikan bertipe DATETIME (selaras dengan timestamp_ntz pada berkas Parquet NYC TLC), bukan TIMESTAMP ber-zona waktu UTC. Sesuai kebijakan gratis Google BigQuery Sandbox [5], seluruh tabel yang dibuat pada dataset ini memiliki masa retensi bawaan selama 60 hari—terverifikasi langsung dari konsol web BigQuery maupun metadata API pada outputs/metrics/stage4_bq_storage.json yang mencatat pembuatan tabel pada 6 Desember 2026 dan masa kedaluwarsa hingga 4 Februari 2027. Pada fact_taxi_trips, partisi dirancang memakai Integer Range Partitioning (RANGE_BUCKET pada pickup_day_of_year 1–91) karena partisi berbasis DATE pada mode Sandbox otomatis kedaluwarsa 60 hari dari nilai tanggal (sehingga data historis 2024 langsung terhapus).",
+      "Seluruh lima tabel gudang data pada dataset acefile-481917.nyc_taxi_dw (taxi_zone_lookup, dim_calendar, yellow_taxi_clean, fact_taxi_trips, dan fact_taxi_trips_unopt) telah berhasil dimuat dan diverifikasi jumlah barisnya di BigQuery Sandbox (total 27.226.979 baris antar-tabel, 6,5195 GiB logis). Secara fisik pada format kolumnar Capacitor milik BigQuery (terlihat di Gambar 4.2), tabel fact_taxi_trips yang berukuran logis 2,6 GB (2.662,89 MB) hanya memakan 169,39 MB ruang penyimpanan terkompresi aktif (rasio kompresi ~15,7x). Bukti visual daftar tabel dataset dan detail partisi disajikan pada Gambar 4.2 dan Gambar 4.3."
     ],
     "bigquery_tables_design": {
       "columns": [

@@ -1,0 +1,9 @@
+time_slot,day_type,n_trips,avg_speed_mph,median_speed_mph,avg_min_per_mile,weighted_fare_per_mile,median_fare_per_mile,avg_fare_per_mile_dist_ge05
+Siang (10-15),Weekday,2111978,9.5,8.02,5.46,6.02,8.09,8.32
+Sore Sibuk (16-19),Weekday,1796152,10.07,8.8,5.2,5.91,7.6,7.83
+Pagi Sibuk (06-09),Weekday,939598,11.04,9.59,4.92,5.67,7.25,7.57
+Malam/Dini Hari (20-05),Weekday,1664178,13.71,11.47,3.79,5.17,6.34,6.63
+Sore Sibuk (16-19),Weekend,634197,10.58,9.14,4.92,5.8,7.42,7.75
+Siang (10-15),Weekend,822795,11.35,9.82,4.61,5.67,7.17,7.42
+Malam/Dini Hari (20-05),Weekend,933717,12.95,11.21,4.1,5.39,6.5,6.87
+Pagi Sibuk (06-09),Weekend,172926,16.66,13.71,3.03,4.83,6.03,6.3
