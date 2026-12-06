@@ -566,11 +566,18 @@ def fmt_usd_compact(val: float) -> str:
 
 
 def safe_div(num: float | pd.Series, den: float | pd.Series, scale: float = 1.0) -> Any:
-    """Pembagian aman anti ZeroDivisionError dan NaN."""
+    """Pembagian aman anti ZeroDivisionError dan NaN (mendukung Series/skalar & Series/Series)."""
     if isinstance(num, pd.Series) or isinstance(den, pd.Series):
-        den_s = pd.Series(den, dtype="float64").replace(0.0, np.nan)
-        res = (pd.Series(num, dtype="float64") / den_s) * scale
-        return res.fillna(0.0)
+        if isinstance(den, pd.Series):
+            den_v: Any = den.astype("float64").replace(0.0, np.nan)
+        else:
+            if den == 0 or pd.isna(den):
+                if isinstance(num, pd.Series):
+                    return pd.Series(0.0, index=num.index, dtype="float64")
+                return 0.0
+            den_v = float(den)
+        num_v: Any = num.astype("float64") if isinstance(num, pd.Series) else float(num)
+        return ((num_v / den_v) * scale).fillna(0.0)
     if den == 0 or pd.isna(den):
         return 0.0
     return (float(num) / float(den)) * scale
@@ -578,11 +585,12 @@ def safe_div(num: float | pd.Series, den: float | pd.Series, scale: float = 1.0)
 
 def style_fig(fig: go.Figure, height: int = 385, legend_top: bool = True, title: str = "") -> go.Figure:
     """Terapkan tata letak gelap berkelas tinggi untuk seluruh grafik Plotly."""
+    top_margin = 72 if (title and legend_top) else (52 if (title or legend_top) else 28)
     legend_cfg = (
         dict(
             orientation="h",
             yanchor="bottom",
-            y=1.03,
+            y=1.01,
             xanchor="right",
             x=1.0,
             bgcolor="rgba(14, 21, 37, 0.72)",
@@ -597,7 +605,7 @@ def style_fig(fig: go.Figure, height: int = 385, legend_top: bool = True, title:
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(7, 11, 20, 0.38)",
         font=dict(family="Plus Jakarta Sans, Inter, Segoe UI, sans-serif", color=TEXT_SUB, size=12),
-        margin=dict(l=46, r=24, t=46 if title or legend_top else 28, b=40),
+        margin=dict(l=46, r=24, t=top_margin, b=40),
         legend=legend_cfg,
         hoverlabel=dict(bgcolor="#0B1120", bordercolor="#334155", font=dict(color=TEXT, size=12)),
         hovermode="x unified"
@@ -605,7 +613,13 @@ def style_fig(fig: go.Figure, height: int = 385, legend_top: bool = True, title:
         else "closest",
     )
     if title:
-        layout_kw["title"] = dict(text=title, font=dict(size=14, color=TEXT), x=0.01)
+        layout_kw["title"] = dict(
+            text=title,
+            font=dict(size=14, color=TEXT),
+            x=0.01,
+            y=0.96,
+            yanchor="top",
+        )
     fig.update_layout(**layout_kw)
     fig.update_xaxes(showgrid=False, linecolor=AXIS_LINE, tickfont=dict(color=MUTED), zeroline=False)
     fig.update_yaxes(gridcolor=GRID, linecolor=AXIS_LINE, tickfont=dict(color=MUTED), zeroline=False)
@@ -1082,15 +1096,19 @@ def main() -> None:
                         showarrow=True,
                         arrowhead=2,
                         arrowcolor=GOLD,
-                        ax=-58,
-                        ay=-30,
-                        bgcolor="rgba(245, 158, 11, 0.20)",
+                        ax=-68,
+                        ay=-44,
+                        bgcolor="rgba(245, 158, 11, 0.22)",
                         bordercolor=GOLD,
                         font=dict(size=11, color="#FEF3C7"),
                     )
                     style_fig(fig_v1, height=375)
                     fig_v1.update_xaxes(title_text="Jam Penjemputan (00–23)", dtick=2)
-                    fig_v1.update_yaxes(title_text="Jumlah Trip", secondary_y=False)
+                    fig_v1.update_yaxes(
+                        title_text="Jumlah Trip",
+                        range=[0, max(float(h_agg["trip_count"].max()) * 1.22, 10)],
+                        secondary_y=False,
+                    )
                     fig_v1.update_yaxes(title_text="Pendapatan (Juta USD)", secondary_y=True, showgrid=False)
                     st.plotly_chart(fig_v1, width="stretch", config=PLOTLY_CONFIG)
 

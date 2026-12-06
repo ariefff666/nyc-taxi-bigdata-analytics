@@ -12,7 +12,7 @@ Proyek Individu Mata Kuliah **Analisis Big Data** — mengikuti 9 Tahap Siklus A
 | **Tanggal Pengumpulan** | 13 Desember 2026 |
 | **Jalur Teknologi** | Jalur C (Hibrida): PySpark + Apache Parquet + Google BigQuery Sandbox + Streamlit & Plotly |
 | **Dataset** | NYC Yellow Taxi Trip Records Q1 2024 (Jan–Mar 2024) + Taxi Zone Lookup (NYC TLC Public Data) |
-| **Tautan Dashboard** | _Menunggu deploy Streamlit Community Cloud (siap dijalankan lokal via `streamlit run dashboard/app.py`)_ |
+| **Tautan Dashboard** | [https://nyc-taxi-bigdata-analytics.streamlit.app/](https://nyc-taxi-bigdata-analytics.streamlit.app/) |
 | **Tautan Video Demo** | _Akan diisi setelah Fase 11_ |
 
 ## Ringkasan Arsitektur
@@ -74,7 +74,7 @@ nyc-taxi-bigdata-analytics/
 | **Fase 5** | Tahap 5 — Validasi & Pembersihan Data PySpark (Bab 5) | Selesai |
 | **Fase 6** | Tahap 6 — Agregasi, Fitur Turunan, JOIN & Desain Partisi (Bab 6) | Selesai |
 | **Fase 7** | Tahap 7 — 8 Analisis BigQuery, Benchmark Optimasi & Model ML (Bab 7) | Selesai |
-| **Fase 8** | Tahap 8 — Dashboard Interaktif Streamlit & Plotly + Konfigurasi Cloud (Bab 8) | Selesai (Lokal — Menunggu URL Cloud) |
+| **Fase 8** | Tahap 8 — Dashboard Interaktif Streamlit & Plotly + Deploy Streamlit Cloud (Bab 8) | Selesai |
 | **Fase 9** | Tahap 9 — Insight, Ringkasan Eksekutif, Pustaka IEEE & Lampiran (Bab 9) | Menunggu |
 | **Fase 10** | Pembuatan & Pemolesan Laporan Microsoft Word (`.docx`) dari Template | Menunggu |
 | **Fase 11** | Paket Presentasi (`blueprint_desain_slide_ppt.md`, `slide_beamer.tex`), `panduan_narasi_video_dan_presentasi.md`, & `viva_cheat_sheet.md` | Menunggu |

@@ -3,24 +3,23 @@
     "stage": 8,
     "chapter": "Bab 8",
     "title": "Bab 8. Visualisasi (Tahap 8)",
-    "status": "complete_pending_cloud_url_and_screenshot",
-    "pending_items": [
-      "public_dashboard_url",
-      "stage8_dashboard_screenshot"
-    ],
+    "status": "complete",
+    "pending_items": [],
     "app_file": "dashboard/app.py",
     "theme_config": ".streamlit/config.toml",
     "requirements_file": "dashboard/requirements.txt",
     "dashboard_data_total_mb": 0.4894,
-    "public_url": "[MENUNGGU_DEPLOY_STREAMLIT_CLOUD]",
+    "public_url": "https://nyc-taxi-bigdata-analytics.streamlit.app/",
     "screenshot_path": "outputs/screenshots/stage8_dashboard.png",
-    "screenshot_status": "pending_user_deploy_and_capture",
+    "screenshot_status": "verified_present_refresh_recommended_after_push",
     "repo_url": "https://github.com/ariefff666/nyc-taxi-bigdata-analytics"
   },
   "section_8_1_rancangan_dashboard": {
     "heading": "8.1 Rancangan Dashboard",
     "intro": "Dashboard analitik interaktif dibangun menggunakan framework Streamlit dan pustaka visualisasi Plotly (dashboard/app.py) dengan tema gelap (Dark Mode) bertajuk 'Manhattan Night / NYC Taxi Amber' (.streamlit/config.toml berlatar obsidian #070B14, panel glassmorphism #0E1525, aksen Taxi Amber #F59E0B/#FBBF24, biru elektrik #38BDF8, teal #2DD4BF, dan coral rose #FB7185). Antarmuka disusun secara hierarkis: hero header eksekutif dua kolom di bagian atas, diikuti 4 KPI Cards modern berikon SVG, delta chip terhadap baseline, serta mini progress bar (Total Perjalanan Bersih, Total Pendapatan, Rata-Rata Tagihan/Trip, dan Tip Kartu Kredit Tertimbang) yang merespons filter secara real-time, serta 4 tab navigasi yang menampung 8 visualisasi interaktif (V1–V8) yang dipetakan 1-ke-1 ke hasil analisis A1–A8 beserta 1 panel evaluasi teknis Benchmark BigQuery (7.3) dan Pemodelan Machine Learning (7.4).",
-    "screenshot_placeholder": "[Sisipkan tangkapan layar dashboard online (outputs/screenshots/stage8_dashboard.png) dan tautan publik Streamlit Community Cloud setelah proses deploy selesai]",
+    "public_url": "https://nyc-taxi-bigdata-analytics.streamlit.app/",
+    "screenshot_path": "outputs/screenshots/stage8_dashboard.png",
+    "screenshot_caption": "Gambar 8.1 Tangkapan layar dashboard interaktif NYC Yellow Taxi Q1 2024 bertema dark 'Manhattan Night' yang telah di-deploy secara publik pada Streamlit Community Cloud (https://nyc-taxi-bigdata-analytics.streamlit.app/).",
     "kpi_cards": [
       {
         "title": "Total Perjalanan Bersih",
