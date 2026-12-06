@@ -1,0 +1,83 @@
+# =========================================================
+# Credentials & Secrets (NEVER commit to GitHub)
+# =========================================================
+.env
+.env.*
+*credentials*.json
+*service-account*.json
+*service_account*.json
+gcp-key*.json
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# =========================================================
+# Large Raw / Intermediate / Clean / Analytics Data Files
+# (Keep folder structure via .gitkeep; allow small dashboard aggregates)
+# =========================================================
+data/raw/*
+!data/raw/.gitkeep
+data/filtered/*
+!data/filtered/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
+data/analytics/*
+!data/analytics/.gitkeep
+*.parquet
+!dashboard/data/*.parquet
+
+# =========================================================
+# Local Workspace Reference Files (privacy & repo cleanliness)
+# =========================================================
+master_prompt.md
+dataset_yang_digunakan_teman.md
+deskripsi_tugas_classroom.md
+Format Laporan Individu Analisis Big Data (1).docx
+
+# =========================================================
+# Python, Virtual Environments & Caches
+# =========================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# =========================================================
+# PySpark / Hadoop Runtime Scratch
+# =========================================================
+spark-warehouse/
+metastore_db/
+derby.log
+.spark_tmp/
+*.crc
+hadoop/
+
+# =========================================================
+# LaTeX Beamer Auxiliary Build Artifacts (keep .tex & .pdf)
+# =========================================================
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# =========================================================
+# OS, IDE & Office Temp Lock Files
+# =========================================================
+.DS_Store
+Thumbs.db
+~$*.docx
+.vscode/
+.idea/
