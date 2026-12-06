@@ -19,7 +19,7 @@
   },
   "section_8_1_rancangan_dashboard": {
     "heading": "8.1 Rancangan Dashboard",
-    "intro": "Dashboard analitik interaktif dibangun menggunakan framework Streamlit dan pustaka visualisasi Plotly (dashboard/app.py) dengan palet warna NYC Taxi Gold & Navy yang selaras dengan grafik statis Bab 7 (.streamlit/config.toml). Antarmuka disusun secara hierarkis: hero header identitas riset di bagian atas, diikuti 4 KPI Cards utama (Total Perjalanan Bersih, Total Pendapatan, Rata-Rata Tagihan/Trip, dan Tip Kartu Kredit Tertimbang) yang merespons filter secara real-time, serta 4 tab navigasi yang menampung 8 visualisasi interaktif (V1–V8) yang dipetakan 1-ke-1 ke hasil analisis A1–A8 beserta 1 panel evaluasi teknis Benchmark BigQuery (7.3) dan Pemodelan Machine Learning (7.4).",
+    "intro": "Dashboard analitik interaktif dibangun menggunakan framework Streamlit dan pustaka visualisasi Plotly (dashboard/app.py) dengan tema gelap (Dark Mode) bertajuk 'Manhattan Night / NYC Taxi Amber' (.streamlit/config.toml berlatar obsidian #070B14, panel glassmorphism #0E1525, aksen Taxi Amber #F59E0B/#FBBF24, biru elektrik #38BDF8, teal #2DD4BF, dan coral rose #FB7185). Antarmuka disusun secara hierarkis: hero header eksekutif dua kolom di bagian atas, diikuti 4 KPI Cards modern berikon SVG, delta chip terhadap baseline, serta mini progress bar (Total Perjalanan Bersih, Total Pendapatan, Rata-Rata Tagihan/Trip, dan Tip Kartu Kredit Tertimbang) yang merespons filter secara real-time, serta 4 tab navigasi yang menampung 8 visualisasi interaktif (V1–V8) yang dipetakan 1-ke-1 ke hasil analisis A1–A8 beserta 1 panel evaluasi teknis Benchmark BigQuery (7.3) dan Pemodelan Machine Learning (7.4).",
     "screenshot_placeholder": "[Sisipkan tangkapan layar dashboard online (outputs/screenshots/stage8_dashboard.png) dan tautan publik Streamlit Community Cloud setelah proses deploy selesai]",
     "kpi_cards": [
       {
@@ -160,8 +160,8 @@
       },
       {
         "kode": "K1–K4",
-        "kontrol": "Kontrol Dalam Tab & Reset",
-        "cakupan": "Reset Semua Filter, Slider Top 5–20 Zona/Rute, Toggle Metrik (Volume/Pendapatan), Checkbox Zero-Tip & Rincian EWR/JFK/LGA, Toggle Stabil >= 0,5 mil, Unduh CSV Rute OD",
+        "kontrol": "Preset Cepat, Kontrol Dalam Tab & Insight Dinamis",
+        "cakupan": "4 Tombol Preset Skenario (Full Q1, Bandara, Manhattan, Akhir Pekan), Reset Semua Filter, Slider Top 5–20 Zona/Rute, Toggle Metrik (Volume/Pendapatan), Checkbox Zero-Tip & Rincian EWR/JFK/LGA, Toggle Stabil >= 0,5 mil, Kartu Insight Dinamis per Tab, Unduh CSV Rute OD",
         "manfaat": "Memberikan fleksibilitas eksplorasi mendalam bagi pengambil keputusan maupun verifikasi data mentah rute teratas secara langsung."
       }
     ]
