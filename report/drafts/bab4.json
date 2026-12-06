@@ -1,0 +1,152 @@
+{
+  "metadata": {
+    "stage": 4,
+    "chapter": "Bab 4",
+    "title": "Bab 4. Ekstraksi dan Penyimpanan Data (Tahap 4)",
+    "status": "draft_complete_pending_bq_credentials_and_stage5_6_sync",
+    "sync_after_stage5_and_6": [
+      "clean_layer_rows_and_size_mb",
+      "analytics_layer_rows_cols_and_size_mb",
+      "stage4_bq_storage_json_and_screenshot"
+    ],
+    "bq_project_id": "acefile-481917",
+    "bq_dataset_id": "nyc_taxi_dw",
+    "bq_location": "US",
+    "source_metrics": [
+      "outputs/metrics/stage4_local_storage.json",
+      "outputs/metrics/stage3_acquisition_log.json",
+      "outputs/metrics/stage3_filtering.json"
+    ]
+  },
+  "section_4_1_arsitektur_penyimpanan": {
+    "heading": "4.1 Arsitektur Penyimpanan",
+    "figure_path": "outputs/figures/architecture_diagram.png",
+    "figure_caption": "Gambar 4.1 Arsitektur Penyimpanan Multi-Lapis dan Pipeline Analitik Big Data Hibrida (Jalur C) untuk NYC Yellow Taxi Q1 2024.",
+    "paragraphs": [
+      "Untuk menjaga ketelusuran (data lineage), keutuhan data sumber, dan efisiensi pemrosesan tanpa biaya infrastruktur (Rp 0), penyimpanan data pada proyek ini dirancang menggunakan arsitektur berlapis (multi-layer storage) yang mengombinasikan penyimpanan lokal berbasis Apache Parquet dengan gudang data awan Google BigQuery Sandbox pada project acefile-481917 (dataset terisolasi nyc_taxi_dw di wilayah US).",
+      "Alur pemrosesan bergerak secara terarah melalui lima tahapan utama sebagaimana diilustrasikan pada Gambar 4.1: (1) akuisisi berkas resmi NYC TLC melalui skrip reproducible ke lapisan Raw lokal (data/raw/) yang berstatus read-only; (2) penyaringan cakupan awal Q1 2024 oleh PySpark 4.3.0 menuju lapisan Filtered lokal (data/filtered/); (3) validasi dan pembersihan kualitas data di PySpark menjadi lapisan Clean lokal (data/clean/) yang selanjutnya diunggah langsung ke tabel BigQuery yellow_taxi_clean; (4) rekayasa fitur turunan, integrasi double LEFT JOIN dengan taxi_zone_lookup serta dimensi kalender dim_calendar melalui pernyataan DDL CTAS di BigQuery untuk membentuk tabel analitik terpartisi dan ter-cluster fact_taxi_trips pada lapisan Analytics; dan (5) eksekusi delapan query analitik A1–A8, uji benchmark performa, pemodelan regresi PySpark MLlib, serta penyajian dashboard interaktif Streamlit dan Plotly dari tabel agregasi ringkas (< 10 MB).",
+      "Seluruh pemuatan dari penyimpanan lokal ke BigQuery Sandbox dilakukan secara langsung menggunakan metode Python client.load_table_from_file() (untuk berkas CSV maupun pecahan berkas Parquet lapisan Clean) tanpa melalui Google Cloud Storage (GCS) bucket yang mewajibkan akun penagihan aktif. Selain itu, karena BigQuery Sandbox membatasi pernyataan DML (UPDATE, DELETE, MERGE), seluruh operasi pembersihan baris dituntaskan di PySpark sebelum pemuatan sehingga operasi di BigQuery murni menggunakan DDL dan DQL."
+    ]
+  },
+  "section_4_2_lapisan_penyimpanan": {
+    "heading": "4.2 Lapisan Penyimpanan",
+    "intro": "Konfigurasi setiap lapisan penyimpanan lokal dan cloud beserta status ukuran aktual berdasarkan audit penyimpanan Tahap 4 (total data lokal saat ini 343,68 MB atau 360.375.091 byte) dirangkum pada tabel berikut.",
+    "columns": [
+      "Lapisan",
+      "Lokasi",
+      "Format",
+      "Ukuran",
+      "Partisi / Cluster"
+    ],
+    "rows": [
+      {
+        "lapisan": "Raw (mentah)",
+        "lokasi": "Lokal: data/raw/ (3 berkas trip Parquet + 1 CSV lookup; utuh tidak diubah)",
+        "format": "Apache Parquet (ZSTD) & CSV (UTF-8)",
+        "ukuran": "152,97 MB (160.401.536 B): 9.554.778 baris trip (152,96 MB) + 265 zona lookup (0,01 MB)",
+        "partisi_cluster": "Dipisah per berkas bulanan resmi TLC (2024-01, 2024-02, 2024-03)"
+      },
+      {
+        "lapisan": "Filtered (tersaring)",
+        "lokasi": "Lokal: data/filtered/ (3 direktori bulanan, total 9 berkas part)",
+        "format": "Apache Parquet (Snappy)",
+        "ukuran": "190,71 MB (199.973.555 B): 9.554.757 baris Q1 2024 (-21 baris di luar cakupan)",
+        "partisi_cluster": "Dipisah per direktori bulan penjemputan (2024-01_filtered s.d. 2024-03_filtered)"
+      },
+      {
+        "lapisan": "Clean (bersih)",
+        "lokasi": "Lokal: data/clean/ & BigQuery: acefile-481917.nyc_taxi_dw.yellow_taxi_clean",
+        "format": "Apache Parquet (Snappy) & BigQuery Native Columnar (Capacitor)",
+        "ukuran": "Diisi otomatis pasca-Tahap 5 (menunggu eksekusi pipeline cleaning PySpark)",
+        "partisi_cluster": "Lokal: partisi pickup_month; BigQuery: tabel staging bersih hasil load_table_from_file"
+      },
+      {
+        "lapisan": "Analytics (analitik)",
+        "lokasi": "Lokal: data/analytics/ & BigQuery: acefile-481917.nyc_taxi_dw.fact_taxi_trips (+ taxi_zone_lookup, dim_calendar, fact_taxi_trips_unopt)",
+        "format": "Apache Parquet (Snappy) & BigQuery Native Columnar (Capacitor)",
+        "ukuran": "Diisi otomatis pasca-Tahap 6 (menunggu eksekusi integrasi & fitur turunan)",
+        "partisi_cluster": "BigQuery: PARTITION BY pickup_date (harian, 91 partisi Q1 2024) dan CLUSTER BY PUBorough, payment_type"
+      }
+    ]
+  },
+  "section_4_3_skema_dan_bukti_penyimpanan": {
+    "heading": "4.3 Skema dan Bukti Penyimpanan",
+    "ddl_file": "src/storage/schema_ddl.sql",
+    "setup_script": "src/storage/setup_bigquery.py",
+    "screenshot_path": "outputs/screenshots/stage4_bq_storage.png",
+    "screenshot_status": "pending_user_upload_and_capture",
+    "intro": "Skema gudang data pada BigQuery Sandbox (acefile-481917.nyc_taxi_dw, lokasi US) didefinisikan secara penuh pada berkas src/storage/schema_ddl.sql dengan mengisolasi seluruh objek riset dari dataset lain yang sudah ada di project yang sama.",
+    "paragraphs": [
+      "Untuk menjaga akurasi waktu operasional argometer di New York City tanpa pergeseran offset zona waktu lokal mesin pengolah (+07:00 WIB), kolom tpep_pickup_datetime dan tpep_dropoff_datetime pada BigQuery didefinisikan bertipe DATETIME (selaras dengan timestamp_ntz pada berkas Parquet NYC TLC), bukan TIMESTAMP ber-zona waktu UTC. Sesuai kebijakan gratis Google BigQuery Sandbox [5], seluruh tabel yang dibuat pada dataset ini memiliki masa retensi bawaan selama 60 hari.",
+      "Bukti tangkapan layar konsol BigQuery (outputs/screenshots/stage4_bq_storage.png) yang menampilkan daftar tabel dan rincian jumlah baris pada dataset acefile-481917.nyc_taxi_dw akan disematkan pada bagian ini segera setelah kredensial lokal dikonfigurasi dan tabel bersih serta analitik berhasil dimuat pada Tahap 5–6."
+    ],
+    "bigquery_tables_design": {
+      "columns": [
+        "Nama Tabel",
+        "Peran",
+        "Jumlah Kolom",
+        "Partisi / Clustering",
+        "Metode Pemuatan & Retensi"
+      ],
+      "rows": [
+        {
+          "nama_tabel": "taxi_zone_lookup",
+          "peran": "Dimensi referensi wilayah & zona taksi NYC (265 baris)",
+          "jumlah_kolom": "4",
+          "partisi_clustering": "Non-partisi (tabel kecil < 1 MB)",
+          "metode_retensi": "Direct CSV load_table_from_file(); retensi Sandbox 60 hari"
+        },
+        {
+          "nama_tabel": "dim_calendar",
+          "peran": "Dimensi kalender Q1 2024 (91 hari termasuk 29 Feb 2024)",
+          "jumlah_kolom": "10",
+          "partisi_clustering": "Non-partisi (tabel dimensi kecil)",
+          "metode_retensi": "DDL CTAS GENERATE_DATE_ARRAY (Tahap 6); retensi 60 hari"
+        },
+        {
+          "nama_tabel": "yellow_taxi_clean",
+          "peran": "Tabel transaksi bersih hasil validasi PySpark",
+          "jumlah_kolom": "20 (19 kolom asli + pickup_month)",
+          "partisi_clustering": "Staging bersih (non-partisi)",
+          "metode_retensi": "Chunked Parquet load_table_from_file() tanpa GCS (Tahap 5); retensi 60 hari"
+        },
+        {
+          "nama_tabel": "fact_taxi_trips",
+          "peran": "Tabel fakta analitik utama (hasil JOIN zona & fitur turunan)",
+          "jumlah_kolom": "35 (atribut transaksi, fitur turunan, PU/DO zona & kalender)",
+          "partisi_clustering": "PARTITION BY pickup_date; CLUSTER BY PUBorough, payment_type",
+          "metode_retensi": "DDL CTAS (Tahap 6); retensi Sandbox 60 hari"
+        },
+        {
+          "nama_tabel": "fact_taxi_trips_unopt",
+          "peran": "Salinan baseline tanpa partisi & cluster untuk benchmark",
+          "jumlah_kolom": "35 (identik dengan fact_taxi_trips)",
+          "partisi_clustering": "Tanpa partisi dan tanpa clustering",
+          "metode_retensi": "DDL CTAS (Tahap 6) khusus uji pemindaian byte Sub-bab 7.3"
+        }
+      ]
+    }
+  },
+  "section_4_4_alasan_pemilihan_format_platform": {
+    "heading": "4.4 Alasan Pemilihan Format dan Platform",
+    "intro": "Pemilihan kombinasi format Apache Parquet (dengan ZSTD/Snappy) dan platform hibrida PySpark serta Google BigQuery Sandbox didasarkan pada pertimbangan efisiensi I/O, kompatibilitas skema, performa query, dan efisiensi biaya.",
+    "comparisons": [
+      {
+        "aspek": "Apache Parquet vs CSV",
+        "alasan": "Parquet menyimpan data secara kolumnar dengan metadata statistik min/max per row group dan kamus nilai sehingga mampu melakukan column pruning dan predicate pushdown. Pada data mentah Q1 2024, Parquet ZSTD hanya memakan 152,96 MB dibanding 241,45 MB tidak terkompresi (rasio 1,58x)—jauh lebih ringkas dibanding format teks CSV yang umumnya membutuhkan lebih dari 1 GB serta tidak menyimpan tipe data (timestamp_ntz, int64, double) secara eksplisit."
+      },
+      {
+        "aspek": "Kompresi ZSTD (Raw) vs Snappy (Filtered & Clean)",
+        "alasan": "Data mentah TLC menggunakan kompresi ZSTD untuk menekan ukuran unduhan dan arsip. Pada lapisan kerja (data/filtered/ dan data/clean/), PySpark menggunakan kompresi Snappy (190,71 MB pada lapisan Filtered) karena Snappy memiliki kecepatan dekompresi sangat tinggi untuk pemrosesan paralel dan didukung penuh oleh loader Parquet BigQuery."
+      },
+      {
+        "aspek": "Google BigQuery Sandbox vs HDFS / Hive Lokal",
+        "alasan": "Mengoperasikan cluster HDFS dan Hive pada laptop berkapasitas RAM 16 GB tidak efisien karena overhead daemon Hadoop dan tidak memberikan pengalaman arsitektur cloud modern. Google BigQuery Sandbox menyediakan mesin analitik serverless (Dremel / format kolumnar Capacitor) dengan dukungan native PARTITION BY dan CLUSTER BY serta kuota gratis 10 GiB penyimpanan aktif dan 1 TiB pemrosesan query per bulan tanpa kartu kredit [5]."
+      },
+      {
+        "aspek": "Pemuatan Langsung load_table_from_file vs GCS & DML",
+        "alasan": "Karena Google Cloud Storage (GCS) mensyaratkan akun penagihan aktif dan Sandbox membatasi perintah DML (UPDATE/DELETE/MERGE), strategi hibrida memusatkan seluruh pembersihan baris pada PySpark lokal lalu mengunggah potongan Parquet bersih langsung melalui BigQuery Python client.load_table_from_file(), menjaga biaya proyek tetap Rp 0."
+      }
+    ]
+  }
+}

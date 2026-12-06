@@ -70,7 +70,7 @@ nyc-taxi-bigdata-analytics/
 | **Fase 1** | Tahap 1 — Evaluasi Kasus & Definisi Masalah (Bab 1) | Selesai |
 | **Fase 2** | Tahap 2 — Identifikasi Data, Bukti 5V, & Data Dictionary Awal (Bab 2) | Selesai |
 | **Fase 3** | Tahap 3 — Akuisisi Data & Penyaringan Awal (Bab 3) | Selesai |
-| **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Menunggu |
+| **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Selesai (setup BigQuery siap — menunggu kredensial lokal) |
 | **Fase 5** | Tahap 5 — Validasi & Pembersihan Data PySpark (Bab 5) | Menunggu |
 | **Fase 6** | Tahap 6 — Agregasi, Fitur Turunan, JOIN & Desain Partisi (Bab 6) | Menunggu |
 | **Fase 7** | Tahap 7 — 8 Analisis BigQuery, Benchmark Optimasi & Model ML (Bab 7) | Menunggu |
@@ -82,6 +82,7 @@ nyc-taxi-bigdata-analytics/
 ## Catatan Environment & Instalasi
 
 - **Runtime lokal target:** Python `3.13` + Oracle JDK `21` (membutuhkan `pyspark>=4.0.0` pada `requirements.txt`).
+- **Target BigQuery Sandbox:** Project `acefile-481917` (dataset terisolasi `nyc_taxi_dw`, lokasi `US`). Salin `.env.example` menjadi `.env` dan simpan kunci Service Account JSON lokal sebagai `gcp-key.json` (otomatis diabaikan `.gitignore`).
 - **Instalasi penuh (pipeline lokal):**
   ```bash
   pip install -r requirements.txt

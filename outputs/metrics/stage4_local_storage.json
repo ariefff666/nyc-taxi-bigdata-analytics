@@ -1,0 +1,156 @@
+{
+  "audited_at_wib": "2026-12-06T21:27:02.930759+07:00",
+  "layers": {
+    "raw": {
+      "directory": "data/raw",
+      "status": "populated",
+      "parquet_file_count": 3,
+      "csv_file_count": 1,
+      "parquet_rows": 9554778,
+      "csv_rows": 265,
+      "parquet_bytes": 160389205,
+      "parquet_mb": 152.96,
+      "csv_bytes": 12331,
+      "total_bytes": 160401536,
+      "total_mb": 152.97,
+      "files": [
+        {
+          "path": "data/raw/yellow_tripdata_2024-01.parquet",
+          "kind": "parquet",
+          "size_bytes": 49961641,
+          "size_mb": 47.65,
+          "rows": 2964624
+        },
+        {
+          "path": "data/raw/yellow_tripdata_2024-02.parquet",
+          "kind": "parquet",
+          "size_bytes": 50349284,
+          "size_mb": 48.02,
+          "rows": 3007526
+        },
+        {
+          "path": "data/raw/yellow_tripdata_2024-03.parquet",
+          "kind": "parquet",
+          "size_bytes": 60078280,
+          "size_mb": 57.3,
+          "rows": 3582628
+        },
+        {
+          "path": "data/raw/taxi_zone_lookup.csv",
+          "kind": "csv",
+          "size_bytes": 12331,
+          "size_mb": 0.0118,
+          "rows": 265
+        }
+      ]
+    },
+    "filtered": {
+      "directory": "data/filtered",
+      "status": "populated",
+      "parquet_file_count": 9,
+      "csv_file_count": 0,
+      "parquet_rows": 9554757,
+      "csv_rows": 0,
+      "parquet_bytes": 199973555,
+      "parquet_mb": 190.71,
+      "csv_bytes": 0,
+      "total_bytes": 199973555,
+      "total_mb": 190.71,
+      "files": [
+        {
+          "path": "data/filtered/yellow_tripdata_2024-01_filtered/part-00000.parquet",
+          "kind": "parquet",
+          "size_bytes": 18511507,
+          "size_mb": 17.65,
+          "rows": 867471
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-01_filtered/part-00001.parquet",
+          "kind": "parquet",
+          "size_bytes": 10295247,
+          "size_mb": 9.82,
+          "rows": 497138
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-01_filtered/part-00002.parquet",
+          "kind": "parquet",
+          "size_bytes": 33522858,
+          "size_mb": 31.97,
+          "rows": 1600000
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-02_filtered/part-00000.parquet",
+          "kind": "parquet",
+          "size_bytes": 10319922,
+          "size_mb": 9.84,
+          "rows": 497150
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-02_filtered/part-00001.parquet",
+          "kind": "parquet",
+          "size_bytes": 19472037,
+          "size_mb": 18.57,
+          "rows": 910374
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-02_filtered/part-00002.parquet",
+          "kind": "parquet",
+          "size_bytes": 32813056,
+          "size_mb": 31.29,
+          "rows": 1600000
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-03_filtered/part-00000.parquet",
+          "kind": "parquet",
+          "size_bytes": 10318535,
+          "size_mb": 9.84,
+          "rows": 497150
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-03_filtered/part-00001.parquet",
+          "kind": "parquet",
+          "size_bytes": 31977860,
+          "size_mb": 30.5,
+          "rows": 1485474
+        },
+        {
+          "path": "data/filtered/yellow_tripdata_2024-03_filtered/part-00002.parquet",
+          "kind": "parquet",
+          "size_bytes": 32742533,
+          "size_mb": 31.23,
+          "rows": 1600000
+        }
+      ]
+    },
+    "clean": {
+      "directory": "data/clean",
+      "status": "empty_pending",
+      "parquet_file_count": 0,
+      "csv_file_count": 0,
+      "parquet_rows": 0,
+      "csv_rows": 0,
+      "parquet_bytes": 0,
+      "parquet_mb": 0.0,
+      "csv_bytes": 0,
+      "total_bytes": 0,
+      "total_mb": 0.0,
+      "files": []
+    },
+    "analytics": {
+      "directory": "data/analytics",
+      "status": "empty_pending",
+      "parquet_file_count": 0,
+      "csv_file_count": 0,
+      "parquet_rows": 0,
+      "csv_rows": 0,
+      "parquet_bytes": 0,
+      "parquet_mb": 0.0,
+      "csv_bytes": 0,
+      "total_bytes": 0,
+      "total_mb": 0.0,
+      "files": []
+    }
+  },
+  "total_local_data_bytes": 360375091,
+  "total_local_data_mb": 343.68
+}
