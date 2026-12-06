@@ -70,8 +70,8 @@ nyc-taxi-bigdata-analytics/
 | **Fase 1** | Tahap 1 — Evaluasi Kasus & Definisi Masalah (Bab 1) | Selesai |
 | **Fase 2** | Tahap 2 — Identifikasi Data, Bukti 5V, & Data Dictionary Awal (Bab 2) | Selesai |
 | **Fase 3** | Tahap 3 — Akuisisi Data & Penyaringan Awal (Bab 3) | Selesai |
-| **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Selesai (setup BigQuery siap — menunggu kredensial lokal) |
-| **Fase 5** | Tahap 5 — Validasi & Pembersihan Data PySpark (Bab 5) | Menunggu |
+| **Fase 4** | Tahap 4 — Ekstraksi, Penyimpanan Multi-Layer, BigQuery & Diagram (Bab 4) | Selesai |
+| **Fase 5** | Tahap 5 — Validasi & Pembersihan Data PySpark (Bab 5) | Selesai |
 | **Fase 6** | Tahap 6 — Agregasi, Fitur Turunan, JOIN & Desain Partisi (Bab 6) | Menunggu |
 | **Fase 7** | Tahap 7 — 8 Analisis BigQuery, Benchmark Optimasi & Model ML (Bab 7) | Menunggu |
 | **Fase 8** | Tahap 8 — Dashboard Interaktif Streamlit & Plotly + Deployment (Bab 8) | Menunggu |

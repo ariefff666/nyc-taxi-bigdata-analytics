@@ -3,19 +3,20 @@
     "stage": 4,
     "chapter": "Bab 4",
     "title": "Bab 4. Ekstraksi dan Penyimpanan Data (Tahap 4)",
-    "status": "draft_complete_pending_bq_credentials_and_stage5_6_sync",
+    "status": "synced_with_stage5_clean_pending_stage6_analytics",
     "sync_after_stage5_and_6": [
-      "clean_layer_rows_and_size_mb",
       "analytics_layer_rows_cols_and_size_mb",
-      "stage4_bq_storage_json_and_screenshot"
+      "stage4_bq_storage_screenshot"
     ],
     "bq_project_id": "acefile-481917",
     "bq_dataset_id": "nyc_taxi_dw",
     "bq_location": "US",
     "source_metrics": [
       "outputs/metrics/stage4_local_storage.json",
+      "outputs/metrics/stage4_bq_storage.json",
       "outputs/metrics/stage3_acquisition_log.json",
-      "outputs/metrics/stage3_filtering.json"
+      "outputs/metrics/stage3_filtering.json",
+      "outputs/metrics/stage5_cleaning_report.json"
     ]
   },
   "section_4_1_arsitektur_penyimpanan": {
@@ -30,7 +31,7 @@
   },
   "section_4_2_lapisan_penyimpanan": {
     "heading": "4.2 Lapisan Penyimpanan",
-    "intro": "Konfigurasi setiap lapisan penyimpanan lokal dan cloud beserta status ukuran aktual berdasarkan audit penyimpanan Tahap 4 (total data lokal saat ini 343,68 MB atau 360.375.091 byte) dirangkum pada tabel berikut.",
+    "intro": "Konfigurasi setiap lapisan penyimpanan lokal dan cloud beserta status ukuran aktual berdasarkan audit penyimpanan pasca-Tahap 5 (total data lokal saat ini 557,49 MB atau 584.573.484 byte; total BigQuery Sandbox saat ini 1.350,21 MB logis atau 9.075.806 baris) dirangkum pada tabel berikut.",
     "columns": [
       "Lapisan",
       "Lokasi",
@@ -55,10 +56,10 @@
       },
       {
         "lapisan": "Clean (bersih)",
-        "lokasi": "Lokal: data/clean/ & BigQuery: acefile-481917.nyc_taxi_dw.yellow_taxi_clean",
+        "lokasi": "Lokal: data/clean/ (9 berkas part) & BigQuery: acefile-481917.nyc_taxi_dw.yellow_taxi_clean",
         "format": "Apache Parquet (Snappy) & BigQuery Native Columnar (Capacitor)",
-        "ukuran": "Diisi otomatis pasca-Tahap 5 (menunggu eksekusi pipeline cleaning PySpark)",
-        "partisi_cluster": "Lokal: partisi pickup_month; BigQuery: tabel staging bersih hasil load_table_from_file"
+        "ukuran": "Lokal: 213,81 MB (224.198.393 B) / BigQuery: 1.350,20 MB logis (1.415.784.396 B); 9.075.541 baris (20 kolom)",
+        "partisi_cluster": "Lokal: partisi pickup_month (2024-01..03); BigQuery: staging bersih hasil load_table_from_file (retensi hingga 4 Feb 2027)"
       },
       {
         "lapisan": "Analytics (analitik)",
@@ -77,8 +78,8 @@
     "screenshot_status": "pending_user_upload_and_capture",
     "intro": "Skema gudang data pada BigQuery Sandbox (acefile-481917.nyc_taxi_dw, lokasi US) didefinisikan secara penuh pada berkas src/storage/schema_ddl.sql dengan mengisolasi seluruh objek riset dari dataset lain yang sudah ada di project yang sama.",
     "paragraphs": [
-      "Untuk menjaga akurasi waktu operasional argometer di New York City tanpa pergeseran offset zona waktu lokal mesin pengolah (+07:00 WIB), kolom tpep_pickup_datetime dan tpep_dropoff_datetime pada BigQuery didefinisikan bertipe DATETIME (selaras dengan timestamp_ntz pada berkas Parquet NYC TLC), bukan TIMESTAMP ber-zona waktu UTC. Sesuai kebijakan gratis Google BigQuery Sandbox [5], seluruh tabel yang dibuat pada dataset ini memiliki masa retensi bawaan selama 60 hari.",
-      "Bukti tangkapan layar konsol BigQuery (outputs/screenshots/stage4_bq_storage.png) yang menampilkan daftar tabel dan rincian jumlah baris pada dataset acefile-481917.nyc_taxi_dw akan disematkan pada bagian ini segera setelah kredensial lokal dikonfigurasi dan tabel bersih serta analitik berhasil dimuat pada Tahap 5–6."
+      "Untuk menjaga akurasi waktu operasional argometer di New York City tanpa pergeseran offset zona waktu lokal mesin pengolah (+07:00 WIB), kolom tpep_pickup_datetime dan tpep_dropoff_datetime pada BigQuery didefinisikan bertipe DATETIME (selaras dengan timestamp_ntz pada berkas Parquet NYC TLC), bukan TIMESTAMP ber-zona waktu UTC. Sesuai kebijakan gratis Google BigQuery Sandbox [5], seluruh tabel yang dibuat pada dataset ini memiliki masa retensi bawaan selama 60 hari—terverifikasi langsung dari metadata API pada outputs/metrics/stage4_bq_storage.json yang mencatat masa kedaluwarsa hingga 4 Februari 2027 (60 hari sejak 6 Desember 2026).",
+      "Pada tahap ini, tabel taxi_zone_lookup (265 baris; 12.393 byte) dan yellow_taxi_clean (9.075.541 baris; 1.350,20 MB logis; 20 kolom) telah berhasil dimuat dan diverifikasi jumlah barisnya di BigQuery Sandbox (acefile-481917.nyc_taxi_dw). Tangkapan layar konsol BigQuery (outputs/screenshots/stage4_bq_storage.png) akan disematkan untuk menampilkan bukti visual tabel-tabel tersebut beserta fact_taxi_trips pasca-Tahap 6."
     ],
     "bigquery_tables_design": {
       "columns": [
@@ -91,10 +92,10 @@
       "rows": [
         {
           "nama_tabel": "taxi_zone_lookup",
-          "peran": "Dimensi referensi wilayah & zona taksi NYC (265 baris)",
+          "peran": "Dimensi referensi wilayah & zona taksi NYC (265 baris — terunggah & terverifikasi)",
           "jumlah_kolom": "4",
-          "partisi_clustering": "Non-partisi (tabel kecil < 1 MB)",
-          "metode_retensi": "Direct CSV load_table_from_file(); retensi Sandbox 60 hari"
+          "partisi_clustering": "Non-partisi (tabel kecil 0,01 MB)",
+          "metode_retensi": "Direct CSV load_table_from_file(); retensi Sandbox 60 hari (s.d. 4 Feb 2027)"
         },
         {
           "nama_tabel": "dim_calendar",
@@ -105,10 +106,10 @@
         },
         {
           "nama_tabel": "yellow_taxi_clean",
-          "peran": "Tabel transaksi bersih hasil validasi PySpark",
+          "peran": "Tabel transaksi bersih hasil validasi PySpark (9.075.541 baris — terunggah & terverifikasi)",
           "jumlah_kolom": "20 (19 kolom asli + pickup_month)",
-          "partisi_clustering": "Staging bersih (non-partisi)",
-          "metode_retensi": "Chunked Parquet load_table_from_file() tanpa GCS (Tahap 5); retensi 60 hari"
+          "partisi_clustering": "Staging bersih (1.350,20 MB logis BigQuery / 213,81 MB Parquet lokal)",
+          "metode_retensi": "Chunked Parquet load_table_from_file() tanpa GCS (9 berkas); retensi 60 hari (s.d. 4 Feb 2027)"
         },
         {
           "nama_tabel": "fact_taxi_trips",

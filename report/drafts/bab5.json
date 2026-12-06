@@ -1,0 +1,287 @@
+{
+  "metadata": {
+    "stage": 5,
+    "chapter": "Bab 5",
+    "title": "Bab 5. Validasi dan Pembersihan Data (Tahap 5)",
+    "status": "complete",
+    "source_metrics": [
+      "outputs/metrics/stage5_cleaning_report.json"
+    ]
+  },
+  "section_5_1_profiling_data": {
+    "heading": "5.1 Profiling Data",
+    "intro": "Sebelum aturan pembersihan diterapkan, dilakukan profiling menyeluruh menggunakan PySpark 4.3.0 terhadap seluruh 9.554.757 baris pada lapisan Filtered (181.540.383 sel total). Ringkasan statistik deskriptif sebelum dan sesudah pembersihan disajikan pada tabel berikut.",
+    "columns": [
+      "Kolom / Metrik",
+      "Mean Sebelum",
+      "Min Sebelum",
+      "Median Sebelum",
+      "Max Sebelum",
+      "Mean Sesudah",
+      "Min Sesudah",
+      "Median Sesudah",
+      "Max Sesudah"
+    ],
+    "descriptive_comparison_rows": [
+      {
+        "kolom": "passenger_count (orang)",
+        "mean_sebelum": "1,3344",
+        "min_sebelum": "0",
+        "median_sebelum": "1",
+        "max_sebelum": "9",
+        "mean_sesudah": "1,3260",
+        "min_sesudah": "1",
+        "median_sesudah": "1",
+        "max_sesudah": "6"
+      },
+      {
+        "kolom": "trip_distance (mil)",
+        "mean_sebelum": "4,0423",
+        "min_sebelum": "0,00",
+        "median_sebelum": "1,70",
+        "max_sebelum": "312.722,30",
+        "mean_sesudah": "3,3090",
+        "min_sesudah": "0,01",
+        "median_sesudah": "1,75",
+        "max_sesudah": "99,77"
+      },
+      {
+        "kolom": "fare_amount (USD)",
+        "mean_sebelum": "18,3251",
+        "min_sebelum": "-999,00",
+        "median_sebelum": "12,80",
+        "max_sebelum": "9.792,00",
+        "mean_sesudah": "18,6972",
+        "min_sesudah": "0,01",
+        "median_sesudah": "13,25",
+        "max_sesudah": "500,00"
+      },
+      {
+        "kolom": "tip_amount (USD)",
+        "mean_sebelum": "3,2711",
+        "min_sebelum": "-300,00",
+        "median_sebelum": "2,65",
+        "max_sebelum": "999,99",
+        "mean_sesudah": "3,3547",
+        "min_sesudah": "0,00",
+        "median_sesudah": "2,72",
+        "max_sesudah": "422,70"
+      },
+      {
+        "kolom": "total_amount (USD)",
+        "mean_sebelum": "26,8654",
+        "min_sebelum": "-1.000,00",
+        "median_sebelum": "20,20",
+        "max_sebelum": "9.792,00",
+        "mean_sesudah": "27,4920",
+        "min_sesudah": "1,01",
+        "median_sesudah": "20,50",
+        "max_sesudah": "586,60"
+      },
+      {
+        "kolom": "trip_duration_min (menit)",
+        "mean_sebelum": "16,1265",
+        "min_sebelum": "-52,07",
+        "median_sebelum": "12,05",
+        "max_sebelum": "9.455,40",
+        "mean_sesudah": "15,5698",
+        "min_sesudah": "1,00",
+        "median_sesudah": "12,18",
+        "max_sesudah": "179,72"
+      },
+      {
+        "kolom": "avg_speed_mph (mph)",
+        "mean_sebelum": "14,6621",
+        "min_sebelum": "0,00",
+        "median_sebelum": "9,47",
+        "max_sebelum": "1.906.956,77",
+        "mean_sesudah": "11,2781",
+        "min_sesudah": "0,0035",
+        "median_sesudah": "9,59",
+        "max_sesudah": "79,24"
+      }
+    ],
+    "key_findings": [
+      "Terdapat 3.759.810 sel NULL (2,0711% dari seluruh sel) yang terkonsentrasi serentak pada 751.962 baris (7,8700% baris) di lima kolom opsional/elektronik (passenger_count, RatecodeID, store_and_fwd_flag, congestion_surcharge, Airport_fee), sedangkan 14 kolom inti lainnya memiliki 0 nilai kosong.",
+      "Nilai ekstrem sebelum cleaning merusak statistik rata-rata dan simpangan baku: trip_distance mencapai maksimum 312.722,30 mil (stddev 265,48 menjadi 4,31 setelah cleaning), total_amount berkisar antara -$1.000,00 hingga $9.792,00, durasi perjalanan bernilai negatif (-52,07 menit) hingga 9.455,40 menit (>6,5 hari), serta kecepatan rata-rata mencapai 1,91 juta mph akibat durasi 1 detik pada jarak jauh.",
+      "Seluruh pengamatan tervalidasi pada 9.554.757 baris menggunakan ID zona 1–265 (0 baris ber-ID lokasi di luar rentang) dan seluruh pickup berada di Q1 2024 berkat penyaringan Tahap 3."
+    ]
+  },
+  "section_5_2_aturan_validasi": {
+    "heading": "5.2 Aturan Validasi dan Penanganan",
+    "figure_path": "outputs/figures/stage5_cleaning_funnel.png",
+    "figure_caption": "Gambar 5.1 Alur Retensi Volume Pembersihan Sekuensial (kiri) dan Temuan Masalah Kualitas Independen Sebelum Pembersihan (kanan).",
+    "intro": "Sebanyak enam aturan validasi dan standardisasi diterapkan secara berurutan per bulan penjemputan (pickup_month). Rincian pelanggaran sekuensial, tindakan penanganan, justifikasi teknis, dan dampaknya terhadap volume baris dirangkum pada tabel berikut.",
+    "columns": [
+      "No",
+      "Aturan Validasi",
+      "Dimensi Kualitas",
+      "Pelanggaran Ditemukan",
+      "Penanganan",
+      "Alasan",
+      "Dampak (baris)"
+    ],
+    "rows": [
+      {
+        "no": "1",
+        "aturan": "Kelengkapan 5 kolom sekunder (passenger_count, RatecodeID, store_and_fwd_flag, congestion_surcharge, Airport_fee)",
+        "dimensi": "Kelengkapan",
+        "pelanggaran": "751.962 baris (7,8700%)",
+        "penanganan": "Imputasi & penandaan: passenger_count -> 1 (median), RatecodeID -> 99, store_and_fwd_flag -> 'U', surcharge & Airport_fee -> $0,00",
+        "alasan": "Seluruh 751.962 baris NULL berkorespondensi tepat dengan payment_type = 0 (Flex Fare / e-hail); menghapusnya akan menimbulkan bias seleksi hampir 8%.",
+        "dampak": "0 baris dihapus (9.554.757 tersisa)"
+      },
+      {
+        "no": "2",
+        "aturan": "Keunikan baris penuh di seluruh 19 kolom kanonik",
+        "dimensi": "Keunikan",
+        "pelanggaran": "1 baris duplikat (pada Februari 2024)",
+        "penanganan": "Dihapus dengan dropDuplicates(19 kolom) per pickup_month",
+        "alasan": "Mencegah penghitungan ganda volume trip dan total pendapatan akibat transmisi ulang log argometer.",
+        "dampak": "-1 baris (9.554.756 tersisa)"
+      },
+      {
+        "no": "3",
+        "aturan": "Validitas numerik & non-negativitas komponen biaya (fare 0–500, total 0–600, jarak 0–100 mil, penumpang 1–6, tip & biaya tambahan >= 0)",
+        "dimensi": "Validitas",
+        "pelanggaran": "446.206 baris (446.189 pelanggaran inti + 17 baris hanya biaya tambahan negatif)",
+        "penanganan": "Dihapus (filter rentang wajar & non-negatif)",
+        "alasan": "Mengeliminasi transaksi koreksi/void negatif (-$999), jarak/tarif nol, penumpang 0 atau >6, serta outlier jarak ekstrem >100 mil.",
+        "dampak": "-446.206 baris (9.108.550 tersisa)"
+      },
+      {
+        "no": "4",
+        "aturan": "Konsistensi temporal (dropoff > pickup, durasi 1–180 menit, pickup Q1 2024)",
+        "dimensi": "Konsistensi",
+        "pelanggaran": "32.782 baris (dropoff<=pickup: 332; durasi <1 mnt: 26.504; >180 mnt: 5.946; luar Q1: 0)",
+        "penanganan": "Dihapus (filter urutan & durasi 60–10.800 dtk)",
+        "alasan": "Menghapus kesalahan sinkronisasi jam argometer, pembatalan instan di bawah 1 menit, dan perjalanan tidak wajar di atas 3 jam.",
+        "dampak": "-32.782 baris (9.075.768 tersisa)"
+      },
+      {
+        "no": "5",
+        "aturan": "Konsistensi fisik (kecepatan rata-rata <= 80 mph), integritas ID zona (1–265), dan aturan domain tip tunai",
+        "dimensi": "Konsistensi & Akurasi Domain",
+        "pelanggaran": "227 baris (>80 mph: 227; ID zona invalid: 0)",
+        "penanganan": "Kecepatan >80 mph dihapus; transaksi tunai (payment_type = 2, 1.250.402 baris) dipertahankan",
+        "alasan": "Kecepatan rata-rata >80 mph mustahil di jaringan jalan NYC. Transaksi tunai tetap disimpan untuk akurasi volume/pendapatan, tetapi analisis tip_pct di Bab 7 dibatasi hanya pada payment_type = 1.",
+        "dampak": "-227 baris (9.075.541 tersisa)"
+      },
+      {
+        "no": "6",
+        "aturan": "Standardisasi skema & tipe data (6 kolom ID/kode -> INT64, 10 kolom metrik -> FLOAT64, datetime -> timestamp_ntz, + pickup_month)",
+        "dimensi": "Konsistensi Skema",
+        "pelanggaran": "0 baris",
+        "penanganan": "Explicit casting seluruh 20 kolom & partisi Snappy Parquet per pickup_month",
+        "alasan": "Memastikan keseragaman tipe data tanpa pergeseran zona waktu saat pemuatan langsung ke BigQuery Sandbox.",
+        "dampak": "0 baris dihapus (9.075.541 bersih)"
+      }
+    ],
+    "domain_tip_note": "Audit pasca-cleaning membuktikan aturan domain pencatatan tip: dari 1.250.402 perjalanan tunai (payment_type = 2, 13,7777%), sebanyak 1.250.344 baris (99,9954%) bernilai tip_amount = $0,00 dengan rata-rata $0,0002 (hanya 58 baris bertip positif), sangat kontras dengan pembayaran kartu kredit (payment_type = 1, 7.097.497 perjalanan / 78,2047%) yang mencatat tip positif pada 6.750.810 perjalanan dengan rata-rata $4,1946. Oleh karena itu, transaksi tunai tidak dihapus agar volume dan pendapatan total tetap akurat, sedangkan analisis persentase tip (A5) dan dashboard hanya mengevaluasi kartu kredit agar tidak bias."
+  },
+  "section_5_3_metrik_kualitas": {
+    "heading": "5.3 Metrik Kualitas Data",
+    "intro": "Perbandingan indikator kualitas data antara kondisi sebelum pembersihan (lapisan Filtered Q1 2024, berasal dari 9.554.778 baris mentah) dan sesudah pembersihan (lapisan Clean) disajikan pada tabel berikut.",
+    "columns": [
+      "Indikator",
+      "Sebelum",
+      "Sesudah"
+    ],
+    "rows": [
+      {
+        "indikator": "Jumlah baris",
+        "sebelum": "9.554.757 baris tersaring (dari 9.554.778 baris mentah)",
+        "sesudah": "9.075.541 baris (retensi 94,9845% dari Filtered / 94,9843% dari Raw; -479.216 baris)"
+      },
+      {
+        "indikator": "Persentase data kosong",
+        "sebelum": "2,0711% dari seluruh sel (3.759.810 sel NULL pada 751.962 baris / 7,8700% baris di 5 kolom)",
+        "sesudah": "0,0000% (0 sel NULL di seluruh 20 kolom)"
+      },
+      {
+        "indikator": "Jumlah duplikat",
+        "sebelum": "1 baris duplikat identik penuh",
+        "sesudah": "0 baris duplikat"
+      },
+      {
+        "indikator": "Jumlah nilai di luar rentang",
+        "sebelum": "479.215 baris pelanggaran sekuensial Aturan 3–5 (contoh independen: jarak <= 0 sebanyak 215.764; tarif <= 0 sebanyak 139.595; durasi < 1 mnt sebanyak 106.723)",
+        "sesudah": "0 baris di luar rentang validasi"
+      },
+      {
+        "indikator": "Ukuran data",
+        "sebelum": "190,71 MB Parquet Snappy (Filtered) / 152,96 MB ZSTD (Raw)",
+        "sesudah": "213,81 MB Parquet Snappy lokal (9 berkas di data/clean/, 20 kolom termasuk pickup_month)"
+      },
+      {
+        "indikator": "Rentang waktu penjemputan",
+        "sebelum": "2024-01-01 00:00:00 s.d. 2024-03-31 23:59:59 (mentah awal: 2002-12-31 s.d. 2024-04-01)",
+        "sesudah": "2024-01-01 00:00:00 s.d. 2024-03-31 23:59:59 (100% dalam Q1 2024)"
+      }
+    ],
+    "per_month_breakdown": [
+      {
+        "month": "2024-01",
+        "input": 2964617,
+        "clean": 2828357,
+        "removed_dup": 0,
+        "removed_num": 125693,
+        "removed_temp": 10479,
+        "removed_phys": 88,
+        "size_mb": 66.38
+      },
+      {
+        "month": "2024-02",
+        "input": 3007533,
+        "clean": 2858309,
+        "removed_dup": 1,
+        "removed_num": 139074,
+        "removed_temp": 10087,
+        "removed_phys": 62,
+        "size_mb": 66.86
+      },
+      {
+        "month": "2024-03",
+        "input": 3582607,
+        "clean": 3388875,
+        "removed_dup": 0,
+        "removed_num": 181439,
+        "removed_temp": 12216,
+        "removed_phys": 77,
+        "size_mb": 80.58
+      }
+    ]
+  },
+  "section_5_4_kode_pembersihan": {
+    "heading": "5.4 Kode Pembersihan",
+    "script_path": "src/cleaning/clean_taxi_data.py",
+    "intro": "Potongan logika inti pipeline pembersihan pada PySpark 4.3.0 disajikan di bawah ini (kode lengkap beserta pengujian invarian tersedia di repository GitHub pada src/cleaning/clean_taxi_data.py).",
+    "code_excerpt": "df_r1 = (df_m\n    .withColumn(\"passenger_count\", F.coalesce(F.col(\"passenger_count\"), F.lit(passenger_median)).cast(\"bigint\"))\n    .withColumn(\"RatecodeID\", F.coalesce(F.col(\"RatecodeID\"), F.lit(99)).cast(\"bigint\"))\n    .withColumn(\"store_and_fwd_flag\", F.coalesce(F.col(\"store_and_fwd_flag\"), F.lit(\"U\")))\n    .withColumn(\"congestion_surcharge\", F.coalesce(F.col(\"congestion_surcharge\"), F.lit(0.0)).cast(\"double\"))\n    .withColumn(\"Airport_fee\", F.coalesce(F.col(\"Airport_fee\"), F.lit(0.0)).cast(\"double\")))\ndf_r2 = df_r1.dropDuplicates(CANONICAL_COLUMNS)\npass_r3 = (F.col(\"fare_amount\").between(0.01, 500) & F.col(\"total_amount\").between(0.01, 600)\n           & F.col(\"trip_distance\").between(0.0001, 100) & F.col(\"passenger_count\").between(1, 6)\n           & (F.col(\"tip_amount\") >= 0) & (F.col(\"extra\") >= 0) & (F.col(\"mta_tax\") >= 0)\n           & (F.col(\"tolls_amount\") >= 0) & (F.col(\"improvement_surcharge\") >= 0)\n           & (F.col(\"congestion_surcharge\") >= 0) & (F.col(\"Airport_fee\") >= 0))\npass_r4 = (F.col(\"tpep_dropoff_datetime\") > F.col(\"tpep_pickup_datetime\")) & F.col(\"_duration_sec\").between(60.0, 10800.0)\npass_r5 = (F.col(\"avg_speed_mph\") <= 80.0) & F.col(\"PULocationID\").between(1, 265) & F.col(\"DOLocationID\").between(1, 265)\ndf_clean = df_r2_ext.filter(pass_r3 & pass_r4 & pass_r5)"
+  },
+  "section_5_5_skalabilitas": {
+    "heading": "5.5 Skalabilitas Proses Cleaning",
+    "intro": "Evaluasi kinerja dan kendala teknis eksekusi pipeline pembersihan pada 9,55 juta baris di mesin lokal (RAM 16 GB dengan sisa memori bebas ~1,99 GiB saat proses berjalan) dirangkum pada tabel berikut.",
+    "columns": [
+      "Aspek",
+      "Hasil"
+    ],
+    "rows": [
+      {
+        "aspek": "Alat yang dipakai (Pandas / PySpark)",
+        "hasil": "PySpark 4.3.0 (Python 3.13.7 + Oracle JDK 21.0.7 + PyArrow 22.0.0)"
+      },
+      {
+        "aspek": "Waktu proses",
+        "hasil": "184,28 detik (~3 menit 4 detik) mencakup profiling awal, pembersihan, penulisan Parquet, dan audit verifikasi ulang (throughput ~51.849 baris/detik)"
+      },
+      {
+        "aspek": "Penggunaan memori atau jumlah worker/partisi",
+        "hasil": "Mode local[2] (2 worker paralel), spark.driver.memory = 1536m, spark.sql.shuffle.partitions = 48, Arrow batch = 50.000 baris; menghasilkan 9 berkas part Parquet Snappy (213,81 MB)"
+      },
+      {
+        "aspek": "Kendala pada data besar dan solusinya",
+        "hasil": "(1) Operasi dropDuplicates() serentak pada 9,55 juta baris berisiko memicu OOM di heap 1,5 GB: diatasi dengan memproses per partisi deterministik pickup_month (pangkas puncak memori shuffle 3x tanpa mengubah hasil deduplikasi matematis) serta menggabungkan penghitungan retensi Aturan 2–5 dalam satu pass agregasi tanpa .cache(). (2) Ketiadaan winutils.exe/hadoop.dll pada Hadoop 3.5.0 di Windows memicu error NativeIO$Windows.access0 dan SparkArrowCStreamer OOM saat menulis/membaca direktori Parquet: diatasi lewat write_parquet_safe() berbasis worker-side df.mapInArrow() (50.000 baris/batch, memori driver O(1)) dan read_parquet_safe() berbasis daftar berkas eksplisit."
+      }
+    ]
+  }
+}

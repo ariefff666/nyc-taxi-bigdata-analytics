@@ -1,0 +1,37 @@
+{
+  "inspected_at_wib": "2026-12-06T21:49:46.727414+07:00",
+  "project_id": "acefile-481917",
+  "dataset_id": "nyc_taxi_dw",
+  "table_count": 2,
+  "total_rows": 9075806,
+  "total_bytes": 1415796789,
+  "total_mb": 1350.209,
+  "tables": [
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.taxi_zone_lookup",
+      "table_name": "taxi_zone_lookup",
+      "table_type": "TABLE",
+      "num_rows": 265,
+      "num_bytes": 12393,
+      "size_mb": 0.0118,
+      "num_columns": 4,
+      "time_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T14:42:58.830000+00:00",
+      "expires_utc": "2027-02-04T14:42:58.830000+00:00"
+    },
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.yellow_taxi_clean",
+      "table_name": "yellow_taxi_clean",
+      "table_type": "TABLE",
+      "num_rows": 9075541,
+      "num_bytes": 1415784396,
+      "size_mb": 1350.1972,
+      "num_columns": 20,
+      "time_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T14:47:19.455000+00:00",
+      "expires_utc": "2027-02-04T14:47:19.455000+00:00"
+    }
+  ]
+}

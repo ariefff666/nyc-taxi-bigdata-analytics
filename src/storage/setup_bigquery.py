@@ -172,6 +172,10 @@ def load_parquet_dir_to_bigquery(
             if (idx == 0 and replace_first)
             else bigquery.WriteDisposition.WRITE_APPEND
         )
+        print(
+            f"  Uploading [{idx + 1}/{len(part_files)}] {part_file.relative_to(PROJECT_ROOT)} "
+            f"({round(part_file.stat().st_size / 1_048_576, 2)} MB, {disposition})..."
+        )
         job_config = bigquery.LoadJobConfig(
             source_format=bigquery.SourceFormat.PARQUET,
             write_disposition=disposition,
@@ -337,6 +341,11 @@ def main() -> None:
         action="store_true",
         help="Ensure dataset exists, upload taxi_zone_lookup, and export BigQuery report.",
     )
+    parser.add_argument(
+        "--upload-clean",
+        action="store_true",
+        help="Upload data/clean/ Parquet chunks directly to BigQuery yellow_taxi_clean and verify count.",
+    )
     args = parser.parse_args()
 
     local_report = audit_local_storage()
@@ -372,15 +381,64 @@ def main() -> None:
     ensure_dataset(client, project_id, dataset_id, location=location)
     print(f"Dataset '{project_id}.{dataset_id}' ready (location={location}).")
 
-    lookup_table_id = f"{project_id}.{dataset_id}.taxi_zone_lookup"
-    upload_res = upload_taxi_zone_lookup(client, lookup_table_id, DEFAULT_LOOKUP_CSV)
-    verify_cnt = list(
-        client.query(f"SELECT COUNT(*) AS cnt FROM `{lookup_table_id}`").result()
-    )[0]["cnt"]
-    print(
-        f"Uploaded taxi_zone_lookup -> {upload_res['table_id']}: "
-        f"{upload_res['num_rows']} rows (verified COUNT(*)={verify_cnt})"
-    )
+    if args.upload_clean:
+        clean_dir = DATA_DIR / "clean"
+        clean_table_id = f"{project_id}.{dataset_id}.yellow_taxi_clean"
+        clean_schema = [
+            bigquery.SchemaField("VendorID", "INT64"),
+            bigquery.SchemaField("tpep_pickup_datetime", "DATETIME"),
+            bigquery.SchemaField("tpep_dropoff_datetime", "DATETIME"),
+            bigquery.SchemaField("passenger_count", "INT64"),
+            bigquery.SchemaField("trip_distance", "FLOAT64"),
+            bigquery.SchemaField("RatecodeID", "INT64"),
+            bigquery.SchemaField("store_and_fwd_flag", "STRING"),
+            bigquery.SchemaField("PULocationID", "INT64"),
+            bigquery.SchemaField("DOLocationID", "INT64"),
+            bigquery.SchemaField("payment_type", "INT64"),
+            bigquery.SchemaField("fare_amount", "FLOAT64"),
+            bigquery.SchemaField("extra", "FLOAT64"),
+            bigquery.SchemaField("mta_tax", "FLOAT64"),
+            bigquery.SchemaField("tip_amount", "FLOAT64"),
+            bigquery.SchemaField("tolls_amount", "FLOAT64"),
+            bigquery.SchemaField("improvement_surcharge", "FLOAT64"),
+            bigquery.SchemaField("total_amount", "FLOAT64"),
+            bigquery.SchemaField("congestion_surcharge", "FLOAT64"),
+            bigquery.SchemaField("Airport_fee", "FLOAT64"),
+            bigquery.SchemaField("pickup_month", "STRING"),
+        ]
+        print(f"\nUploading clean Parquet chunks to {clean_table_id} (zero GCS)...")
+        clean_res = load_parquet_dir_to_bigquery(
+            client, clean_dir, clean_table_id, schema=clean_schema, replace_first=True
+        )
+        q_row = list(
+            client.query(
+                f"SELECT COUNT(*) AS cnt, COUNT(DISTINCT pickup_month) AS months "
+                f"FROM `{clean_table_id}`"
+            ).result()
+        )[0]
+        bq_cnt = int(q_row["cnt"])
+        bq_months = int(q_row["months"])
+
+        stage5_report = METRICS_DIR / "stage5_cleaning_report.json"
+        if stage5_report.is_file():
+            expected_cnt = json.loads(stage5_report.read_text(encoding="utf-8"))["after"]["row_count"]
+            assert bq_cnt == expected_cnt, (
+                f"BigQuery yellow_taxi_clean count ({bq_cnt}) != Stage 5 local count ({expected_cnt})"
+            )
+        print(
+            f"Uploaded yellow_taxi_clean -> {clean_res['table_id']}: "
+            f"{bq_cnt:,} rows across {bq_months} months, {clean_res['size_mb']} MB logical"
+        )
+    else:
+        lookup_table_id = f"{project_id}.{dataset_id}.taxi_zone_lookup"
+        upload_res = upload_taxi_zone_lookup(client, lookup_table_id, DEFAULT_LOOKUP_CSV)
+        verify_cnt = list(
+            client.query(f"SELECT COUNT(*) AS cnt FROM `{lookup_table_id}`").result()
+        )[0]["cnt"]
+        print(
+            f"Uploaded taxi_zone_lookup -> {upload_res['table_id']}: "
+            f"{upload_res['num_rows']} rows (verified COUNT(*)={verify_cnt})"
+        )
 
     bq_report = export_bigquery_storage_report(client, project_id, dataset_id)
     print(f"Saved BigQuery storage report to {BQ_STORAGE_REPORT}")

@@ -1,0 +1,679 @@
+{
+  "cleaned_at_wib": "2026-12-06T21:46:08.017733+07:00",
+  "before_raw": {
+    "row_count": 9554778,
+    "size_bytes": 160389205,
+    "size_mb": 152.96
+  },
+  "before_filtered": {
+    "row_count": 9554757,
+    "size_bytes": 199973555,
+    "size_mb": 190.71,
+    "total_cells": 181540383,
+    "total_null_cells": 3759810,
+    "overall_cell_null_pct": 2.0711,
+    "rows_with_any_null": 751962,
+    "rows_with_any_null_pct": 7.87,
+    "min_pickup_datetime": "2024-01-01 00:00:00",
+    "max_pickup_datetime": "2024-03-31 23:59:59"
+  },
+  "after": {
+    "row_count": 9075541,
+    "column_count": 20,
+    "columns": [
+      "VendorID",
+      "tpep_pickup_datetime",
+      "tpep_dropoff_datetime",
+      "passenger_count",
+      "trip_distance",
+      "RatecodeID",
+      "store_and_fwd_flag",
+      "PULocationID",
+      "DOLocationID",
+      "payment_type",
+      "fare_amount",
+      "extra",
+      "mta_tax",
+      "tip_amount",
+      "tolls_amount",
+      "improvement_surcharge",
+      "total_amount",
+      "congestion_surcharge",
+      "Airport_fee",
+      "pickup_month"
+    ],
+    "size_bytes": 224198393,
+    "size_mb": 213.81,
+    "null_cells": 0,
+    "overall_cell_null_pct": 0.0,
+    "duplicates": 0,
+    "out_of_range": 0,
+    "min_pickup_datetime": "2024-01-01 00:00:00",
+    "max_pickup_datetime": "2024-03-31 23:59:59",
+    "retention_pct_from_filtered": 94.9845,
+    "retention_pct_from_raw": 94.9843,
+    "total_rows_removed_cleaning": 479216
+  },
+  "imputation_policy": {
+    "passenger_count_median": 1,
+    "RatecodeID_null_fill": 99,
+    "store_and_fwd_flag_null_fill": "U",
+    "congestion_surcharge_null_fill": 0.0,
+    "Airport_fee_null_fill": 0.0
+  },
+  "independent_violations": {
+    "fare_amount_le_0": 139595,
+    "fare_amount_gt_500": 117,
+    "total_amount_le_0": 117186,
+    "total_amount_gt_600": 81,
+    "trip_distance_le_0": 215764,
+    "trip_distance_gt_100": 252,
+    "passenger_count_eq_0": 105931,
+    "passenger_count_lt_0": 0,
+    "passenger_count_gt_6": 99,
+    "tip_amount_lt_0": 330,
+    "component_surcharge_lt_0": 115919,
+    "pickup_outside_q1": 0,
+    "dropoff_le_pickup": 2801,
+    "duration_lt_1min": 106723,
+    "duration_gt_180min": 6102,
+    "avg_speed_gt_80mph": 3301,
+    "invalid_zone_id": 0
+  },
+  "per_column_nulls_before": {
+    "VendorID": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "tpep_pickup_datetime": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "tpep_dropoff_datetime": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "passenger_count": {
+      "null_count": 751962,
+      "null_pct": 7.87
+    },
+    "trip_distance": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "RatecodeID": {
+      "null_count": 751962,
+      "null_pct": 7.87
+    },
+    "store_and_fwd_flag": {
+      "null_count": 751962,
+      "null_pct": 7.87
+    },
+    "PULocationID": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "DOLocationID": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "payment_type": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "fare_amount": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "extra": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "mta_tax": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "tip_amount": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "tolls_amount": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "improvement_surcharge": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "total_amount": {
+      "null_count": 0,
+      "null_pct": 0.0
+    },
+    "congestion_surcharge": {
+      "null_count": 751962,
+      "null_pct": 7.87
+    },
+    "Airport_fee": {
+      "null_count": 751962,
+      "null_pct": 7.87
+    }
+  },
+  "rules_table": [
+    {
+      "no": 1,
+      "aturan": "Kelengkapan atribut sekunder: imputasi passenger_count (median=1), RatecodeID (99=Unknown), store_and_fwd_flag ('U'), congestion_surcharge ($0.0), Airport_fee ($0.0)",
+      "dimensi": "Kelengkapan",
+      "pelanggaran_ditemukan": 751962,
+      "penanganan": "Diimputasi / ditandai (0 baris dihapus)",
+      "alasan": "751.962 baris NULL serentak merupakan transaksi sah payment_type=0 (Flex Fare/e-hail); penghapusan akan memicu bias seleksi 7,87% volume.",
+      "dampak_baris": 0,
+      "rows_after_rule": 9554757
+    },
+    {
+      "no": 2,
+      "aturan": "Keunikan catatan: penghapusan baris duplikat identik di seluruh 19 kolom kanonik",
+      "dimensi": "Keunikan",
+      "pelanggaran_ditemukan": 1,
+      "penanganan": "Dihapus (dropDuplicates per pickup_month)",
+      "alasan": "Duplikat penuh terjadi akibat pengiriman ulang/re-transmisi log argometer; wajib dibuang agar total trip & pendapatan tidak terhitung ganda.",
+      "dampak_baris": -1,
+      "rows_after_rule": 9554756
+    },
+    {
+      "no": 3,
+      "aturan": "Validitas numerik & non-negativitas komponen tarif (fare 0\u2013500, total 0\u2013600, jarak 0\u2013100 mil, penumpang 1\u20136, tip & biaya tambahan >= 0)",
+      "dimensi": "Validitas",
+      "pelanggaran_ditemukan": 446206,
+      "penanganan": "Dihapus (filter rentang wajar)",
+      "alasan": "Menghilangkan transaksi koreksi/void negatif, tarif/jarak nol/ekstrem (446,189 pelanggaran inti + 17 baris tambahan hanya karena biaya tambahan negatif).",
+      "dampak_baris": -446206,
+      "rows_after_rule": 9108550
+    },
+    {
+      "no": 4,
+      "aturan": "Konsistensi temporal: dropoff > pickup, durasi 1\u2013180 menit, dan pickup di Q1 2024",
+      "dimensi": "Konsistensi",
+      "pelanggaran_ditemukan": 32782,
+      "penanganan": "Dihapus (filter durasi & urutan waktu)",
+      "alasan": "Mengeliminasi error jam argometer (dropoff<=pickup: 332), pembatalan instan (<1 mnt: 26,504), serta outlier >3 jam (5,946).",
+      "dampak_baris": -32782,
+      "rows_after_rule": 9075768
+    },
+    {
+      "no": 5,
+      "aturan": "Konsistensi fisik & aturan domain: kecepatan rata-rata <= 80 mph, ID zona 1\u2013265, serta dokumentasi domain tip tunai",
+      "dimensi": "Konsistensi & Akurasi Domain",
+      "pelanggaran_ditemukan": 227,
+      "penanganan": "Kecepatan >80 mph & zona ilegal dihapus; tunai (payment_type=2) dipertahankan",
+      "alasan": "Kecepatan >80 mph mustahil di lalu lintas perkotaan NYC (227 baris); ID zona invalid (0 baris). Transaksi tunai tetap disimpan agar volume/pendapatan akurat, namun analisis tip_pct di Bab 7 dibatasi hanya payment_type=1 (Credit Card).",
+      "dampak_baris": -227,
+      "rows_after_rule": 9075541
+    },
+    {
+      "no": 6,
+      "aturan": "Standardisasi skema & tipe data (6 kolom ID/kategori -> INT64/bigint, 10 kolom metrik -> FLOAT64/double, datetime -> timestamp_ntz, + pickup_month)",
+      "dimensi": "Konsistensi Skema",
+      "pelanggaran_ditemukan": 0,
+      "penanganan": "Explicit casting seluruh 20 kolom ke Parquet Snappy",
+      "alasan": "Menjamin kompatibilitas skema 100% tanpa pergeseran zona waktu saat pemuatan langsung ke BigQuery DATETIME/INT64/FLOAT64.",
+      "dampak_baris": 0,
+      "rows_after_rule": 9075541
+    }
+  ],
+  "sequential_totals": {
+    "input_filtered": 9554757,
+    "removed_r2_duplicates": 1,
+    "removed_r3_numeric_total": 446206,
+    "removed_r3_core": 446189,
+    "removed_r3_surcharges_only": 17,
+    "removed_r4_temporal_total": 32782,
+    "removed_r4_nonpos_dur": 332,
+    "removed_r4_lt_1min": 26504,
+    "removed_r4_gt_180min": 5946,
+    "removed_r5_physical_total": 227,
+    "removed_r5_speed_gt_80": 227,
+    "removed_r5_invalid_zone": 0,
+    "output_clean": 9075541
+  },
+  "per_month": [
+    {
+      "month": "2024-01",
+      "rows_input": 2964617,
+      "rows_after_r1_imputation": 2964617,
+      "rows_after_r2_dedup": 2964617,
+      "removed_r2_duplicates": 0,
+      "rows_after_r3_numeric": 2838924,
+      "removed_r3_numeric_total": 125693,
+      "removed_r3_core": 125688,
+      "removed_r3_surcharges_only": 5,
+      "rows_after_r4_temporal": 2828445,
+      "removed_r4_temporal_total": 10479,
+      "r4_drop_nonpos_dur": 109,
+      "r4_drop_lt_1min": 8433,
+      "r4_drop_gt_180min": 1937,
+      "rows_after_r5_physical": 2828357,
+      "removed_r5_physical_total": 88,
+      "r5_drop_speed_gt_80": 88,
+      "r5_drop_invalid_zone": 0,
+      "clean_dir": "data/clean/pickup_month=2024-01",
+      "part_files": 3,
+      "size_bytes": 69603336,
+      "size_mb": 66.38
+    },
+    {
+      "month": "2024-02",
+      "rows_input": 3007533,
+      "rows_after_r1_imputation": 3007533,
+      "rows_after_r2_dedup": 3007532,
+      "removed_r2_duplicates": 1,
+      "rows_after_r3_numeric": 2868458,
+      "removed_r3_numeric_total": 139074,
+      "removed_r3_core": 139072,
+      "removed_r3_surcharges_only": 2,
+      "rows_after_r4_temporal": 2858371,
+      "removed_r4_temporal_total": 10087,
+      "r4_drop_nonpos_dur": 39,
+      "r4_drop_lt_1min": 8147,
+      "r4_drop_gt_180min": 1901,
+      "rows_after_r5_physical": 2858309,
+      "removed_r5_physical_total": 62,
+      "r5_drop_speed_gt_80": 62,
+      "r5_drop_invalid_zone": 0,
+      "clean_dir": "data/clean/pickup_month=2024-02",
+      "part_files": 3,
+      "size_bytes": 70103408,
+      "size_mb": 66.86
+    },
+    {
+      "month": "2024-03",
+      "rows_input": 3582607,
+      "rows_after_r1_imputation": 3582607,
+      "rows_after_r2_dedup": 3582607,
+      "removed_r2_duplicates": 0,
+      "rows_after_r3_numeric": 3401168,
+      "removed_r3_numeric_total": 181439,
+      "removed_r3_core": 181429,
+      "removed_r3_surcharges_only": 10,
+      "rows_after_r4_temporal": 3388952,
+      "removed_r4_temporal_total": 12216,
+      "r4_drop_nonpos_dur": 184,
+      "r4_drop_lt_1min": 9924,
+      "r4_drop_gt_180min": 2108,
+      "rows_after_r5_physical": 3388875,
+      "removed_r5_physical_total": 77,
+      "r5_drop_speed_gt_80": 77,
+      "r5_drop_invalid_zone": 0,
+      "clean_dir": "data/clean/pickup_month=2024-03",
+      "part_files": 3,
+      "size_bytes": 84491649,
+      "size_mb": 80.58
+    }
+  ],
+  "profiling_before": {
+    "passenger_count": {
+      "count": 8802795,
+      "mean": 1.3344,
+      "stddev": 0.8409,
+      "min": 0.0,
+      "p25": 1.0,
+      "median": 1.0,
+      "p75": 1.0,
+      "p99": 5.0,
+      "max": 9.0
+    },
+    "trip_distance": {
+      "count": 9554757,
+      "mean": 4.0423,
+      "stddev": 265.4786,
+      "min": 0.0,
+      "p25": 1.0,
+      "median": 1.7,
+      "p75": 3.19,
+      "p99": 19.87,
+      "max": 312722.3
+    },
+    "fare_amount": {
+      "count": 9554757,
+      "mean": 18.3251,
+      "stddev": 18.545,
+      "min": -999.0,
+      "p25": 8.6,
+      "median": 12.8,
+      "p75": 20.5,
+      "p99": 75.0,
+      "max": 9792.0
+    },
+    "extra": {
+      "count": 9554757,
+      "mean": 1.4167,
+      "stddev": 1.8042,
+      "min": -7.5,
+      "p25": 0.0,
+      "median": 1.0,
+      "p75": 2.5,
+      "p99": 7.5,
+      "max": 14.25
+    },
+    "mta_tax": {
+      "count": 9554757,
+      "mean": 0.4832,
+      "stddev": 0.119,
+      "min": -0.5,
+      "p25": 0.5,
+      "median": 0.5,
+      "p75": 0.5,
+      "p99": 0.5,
+      "max": 35.84
+    },
+    "tip_amount": {
+      "count": 9554757,
+      "mean": 3.2711,
+      "stddev": 3.9276,
+      "min": -300.0,
+      "p25": 0.0,
+      "median": 2.65,
+      "p75": 4.12,
+      "p99": 17.3,
+      "max": 999.99
+    },
+    "tolls_amount": {
+      "count": 9554757,
+      "mean": 0.5264,
+      "stddev": 2.1245,
+      "min": -84.3,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.0,
+      "p99": 6.94,
+      "max": 163.0
+    },
+    "congestion_surcharge": {
+      "count": 8802795,
+      "mean": 2.2581,
+      "stddev": 0.8254,
+      "min": -2.5,
+      "p25": 2.5,
+      "median": 2.5,
+      "p75": 2.5,
+      "p99": 2.5,
+      "max": 2.5
+    },
+    "Airport_fee": {
+      "count": 8802795,
+      "mean": 0.1378,
+      "stddev": 0.4832,
+      "min": -1.75,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.0,
+      "p99": 1.75,
+      "max": 1.75
+    },
+    "total_amount": {
+      "count": 9554757,
+      "mean": 26.8654,
+      "stddev": 23.0502,
+      "min": -1000.0,
+      "p25": 15.47,
+      "median": 20.2,
+      "p75": 28.93,
+      "p99": 103.34,
+      "max": 9792.0
+    },
+    "trip_duration_min": {
+      "count": 9554757,
+      "mean": 16.1265,
+      "stddev": 34.3321,
+      "min": -52.0667,
+      "p25": 7.3833,
+      "median": 12.05,
+      "p75": 19.35,
+      "p99": 63.8,
+      "max": 9455.4
+    },
+    "avg_speed_mph": {
+      "count": 9551956,
+      "mean": 14.6621,
+      "stddev": 1231.7998,
+      "min": 0.0,
+      "p25": 7.0885,
+      "median": 9.4711,
+      "p75": 12.9111,
+      "p99": 35.716,
+      "max": 1906956.7714
+    }
+  },
+  "profiling_after": {
+    "passenger_count": {
+      "count": 9075541,
+      "mean": 1.326,
+      "stddev": 0.8091,
+      "min": 1.0,
+      "p25": 1.0,
+      "median": 1.0,
+      "p75": 1.0,
+      "p99": 5.0,
+      "max": 6.0
+    },
+    "trip_distance": {
+      "count": 9075541,
+      "mean": 3.309,
+      "stddev": 4.3089,
+      "min": 0.01,
+      "p25": 1.05,
+      "median": 1.75,
+      "p75": 3.26,
+      "p99": 19.9,
+      "max": 99.77
+    },
+    "fare_amount": {
+      "count": 9075541,
+      "mean": 18.6972,
+      "stddev": 16.765,
+      "min": 0.01,
+      "p25": 9.3,
+      "median": 13.25,
+      "p75": 20.52,
+      "p99": 71.23,
+      "max": 500.0
+    },
+    "extra": {
+      "count": 9075541,
+      "mean": 1.4514,
+      "stddev": 1.7867,
+      "min": 0.0,
+      "p25": 0.0,
+      "median": 1.0,
+      "p75": 2.5,
+      "p99": 7.5,
+      "max": 14.25
+    },
+    "mta_tax": {
+      "count": 9075541,
+      "mean": 0.4971,
+      "stddev": 0.0401,
+      "min": 0.0,
+      "p25": 0.5,
+      "median": 0.5,
+      "p75": 0.5,
+      "p99": 0.5,
+      "max": 35.84
+    },
+    "tip_amount": {
+      "count": 9075541,
+      "mean": 3.3547,
+      "stddev": 3.8463,
+      "min": 0.0,
+      "p25": 1.0,
+      "median": 2.72,
+      "p75": 4.2,
+      "p99": 17.19,
+      "max": 422.7
+    },
+    "tolls_amount": {
+      "count": 9075541,
+      "mean": 0.5458,
+      "stddev": 2.1118,
+      "min": 0.0,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.0,
+      "p99": 6.94,
+      "max": 115.92
+    },
+    "congestion_surcharge": {
+      "count": 9075541,
+      "mean": 2.169,
+      "stddev": 0.8473,
+      "min": 0.0,
+      "p25": 2.5,
+      "median": 2.5,
+      "p75": 2.5,
+      "p99": 2.5,
+      "max": 2.5
+    },
+    "Airport_fee": {
+      "count": 9075541,
+      "mean": 0.1332,
+      "stddev": 0.464,
+      "min": 0.0,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.0,
+      "p99": 1.75,
+      "max": 1.75
+    },
+    "total_amount": {
+      "count": 9075541,
+      "mean": 27.492,
+      "stddev": 21.318,
+      "min": 1.01,
+      "p25": 15.7,
+      "median": 20.5,
+      "p75": 29.04,
+      "p99": 103.09,
+      "max": 586.6
+    },
+    "trip_duration_min": {
+      "count": 9075541,
+      "mean": 15.5698,
+      "stddev": 12.3652,
+      "min": 1.0,
+      "p25": 7.5333,
+      "median": 12.1833,
+      "p75": 19.4667,
+      "p99": 63.0167,
+      "max": 179.7167
+    },
+    "avg_speed_mph": {
+      "count": 9075541,
+      "mean": 11.2781,
+      "stddev": 6.4392,
+      "min": 0.0035,
+      "p25": 7.2727,
+      "median": 9.5902,
+      "p75": 13.0263,
+      "p99": 35.4545,
+      "max": 79.2391
+    }
+  },
+  "payment_type_before": [
+    {
+      "payment_type": 1,
+      "trip_count": 7258145,
+      "pct": 75.9637,
+      "avg_tip": 4.2096,
+      "zero_tip_count": 372928,
+      "positive_tip_count": 6885145
+    },
+    {
+      "payment_type": 2,
+      "trip_count": 1330099,
+      "pct": 13.9208,
+      "avg_tip": 0.0022,
+      "zero_tip_count": 1329688,
+      "positive_tip_count": 411
+    },
+    {
+      "payment_type": 0,
+      "trip_count": 751962,
+      "pct": 7.87,
+      "avg_tip": 0.9169,
+      "zero_tip_count": 599083,
+      "positive_tip_count": 152879
+    },
+    {
+      "payment_type": 4,
+      "trip_count": 152587,
+      "pct": 1.597,
+      "avg_tip": 0.0471,
+      "zero_tip_count": 151266,
+      "positive_tip_count": 1227
+    },
+    {
+      "payment_type": 3,
+      "trip_count": 61964,
+      "pct": 0.6485,
+      "avg_tip": 0.0124,
+      "zero_tip_count": 61513,
+      "positive_tip_count": 287
+    }
+  ],
+  "payment_type_after": [
+    {
+      "payment_type": 1,
+      "trip_count": 7097497,
+      "pct": 78.2047,
+      "avg_tip": 4.1946,
+      "zero_tip_count": 346687,
+      "positive_tip_count": 6750810
+    },
+    {
+      "payment_type": 2,
+      "trip_count": 1250402,
+      "pct": 13.7777,
+      "avg_tip": 0.0002,
+      "zero_tip_count": 1250344,
+      "positive_tip_count": 58
+    },
+    {
+      "payment_type": 0,
+      "trip_count": 628246,
+      "pct": 6.9224,
+      "avg_tip": 1.0723,
+      "zero_tip_count": 478900,
+      "positive_tip_count": 149346
+    },
+    {
+      "payment_type": 4,
+      "trip_count": 70293,
+      "pct": 0.7745,
+      "avg_tip": 0.0146,
+      "zero_tip_count": 70224,
+      "positive_tip_count": 69
+    },
+    {
+      "payment_type": 3,
+      "trip_count": 29103,
+      "pct": 0.3207,
+      "avg_tip": 0.0064,
+      "zero_tip_count": 29078,
+      "positive_tip_count": 25
+    }
+  ],
+  "scalability": {
+    "elapsed_sec": 184.28,
+    "rows_per_sec_input": 51849.1,
+    "spark_version": "4.3.0",
+    "python_version": "3.13.7",
+    "java_version": "21.0.7",
+    "master": "local[2]",
+    "driver_memory": "1536m",
+    "shuffle_partitions": 48,
+    "arrow_max_records_per_batch": 50000,
+    "writer_backends": [
+      "pyspark_mapInArrow_pyarrow"
+    ],
+    "part_files": 9
+  }
+}
