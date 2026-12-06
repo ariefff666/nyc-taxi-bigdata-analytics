@@ -36,6 +36,16 @@ deskripsi_tugas_classroom.md
 Format Laporan Individu Analisis Big Data (1).docx
 
 # =========================================================
+# Local Presentation, Narration & Viva Prep Notes (kept local)
+# =========================================================
+deliverables/presentasi/*
+!deliverables/presentasi/.gitkeep
+deliverables/video_demo/*
+!deliverables/video_demo/.gitkeep
+deliverables/viva/*
+!deliverables/viva/.gitkeep
+
+# =========================================================
 # Python, Virtual Environments & Caches
 # =========================================================
 .venv/
