@@ -1,0 +1,421 @@
+{
+  "metadata": {
+    "stage": 9,
+    "chapter": "Bab 9",
+    "title": "Bab 9. Pemanfaatan Hasil (Tahap 9)",
+    "status": "complete",
+    "source_metrics": [
+      "outputs/metrics/stage3_filtering.json",
+      "outputs/metrics/stage4_bq_storage.json",
+      "outputs/metrics/stage5_cleaning_report.json",
+      "outputs/metrics/stage6_analytics_meta.json",
+      "outputs/metrics/stage7_analyses.json",
+      "outputs/metrics/stage7_benchmark.json",
+      "outputs/metrics/stage7_ml_metrics.json",
+      "dashboard/data/metadata.json"
+    ],
+    "repo_url": "https://github.com/ariefff666/nyc-taxi-bigdata-analytics",
+    "dashboard_url": "https://nyc-taxi-bigdata-analytics.streamlit.app/"
+  },
+  "ringkasan_eksekutif": {
+    "heading": "Ringkasan Eksekutif",
+    "paragraphs": [
+      "Proyek ini mengeksekusi sembilan tahap Siklus Analitik Big Data [3] secara end-to-end dan berbiaya infrastruktur Rp 0 (Jalur C Hibrida: PySpark 4.3.0, Apache Parquet, Google BigQuery Sandbox acefile-481917.nyc_taxi_dw, serta Streamlit dan Plotly) pada dataset NYC Yellow Taxi Trip Records Kuartal 1 Tahun 2024 (1 Januari–31 Maret 2024) yang dipadukan dengan Taxi Zone Lookup [1]. Dari 9.554.778 baris mentah (152,96 MB Parquet ZSTD; 241,45 MB tidak terkompresi) dan 265 zona referensi, pipeline menyaring 21 baris di luar cakupan kuartal lalu memvalidasi kualitas data di PySpark hingga menyisakan 9.075.541 perjalanan bersih (retensi 94,9845% dengan 0 sel NULL, 0 duplikat, dan 0 nilai di luar rentang) yang dimuat ke tabel fakta terpartisi RANGE_BUCKET(pickup_day_of_year) dan ter-cluster (PUBorough, payment_type) di BigQuery Sandbox (6,5195 GiB dari kuota gratis 10 GiB).",
+      "Selama 91 hari operasional Q1 2024, armada Yellow Taxi membukukan total pendapatan $249.504.323,43 dengan rata-rata tagihan $27,49/trip, jarak 3,31 mil, dan durasi 15,57 menit. Dari sisi pemodelan dan efisiensi platform, pengujian benchmark tanpa cache di BigQuery Sandbox membuktikan penghematan pemindaian data sebesar 98,64% (2.662,889 MB menjadi 36,292 MB) pada skenario full optimization dan 94,43% (508,207 MB menjadi 28,287 MB) saat mengisolasi efek partisi serta clustering, sementara pemodelan PySpark MLlib pada sampel terkontrol 6% (n = 544.352) hanya dengan tujuh fitur non-leakage mencapai R² > 0,90 (LinearRegression RMSE $6,5777 / R² 0,9036; GBTRegressor MAE $2,9334 atau turun 12,77%)."
+    ],
+    "tiga_temuan_utama": [
+      {
+        "judul": "1. Asimetri Nilai Ekonomi Bandara vs Manhattan",
+        "ringkasan": "Meskipun Manhattan menyumbang 89,94% volume (8.162.819 trip; 75,60% pendapatan), perjalanan rute Bandara yang hanya mencakup 9,97% volume (905.089 trip) menyumbang 28,12% dari seluruh pendapatan kuartal ($70,17 juta) dengan rata-rata tagihan $77,53/trip—3,53 kali lipat Non-Bandara ($21,95/trip)—membuat Queens meraih 22,63% pendapatan hanya dari 8,56% volume (A3, A7)."
+      },
+      {
+        "judul": "2. Dampak Kemacetan Siang Hari & Polarisasi Tip Kartu Kredit",
+        "ringkasan": "Kemacetan terparah justru terjadi pada Siang Weekday 10:00–15:00 (kecepatan terendah 9,50 mph; tarif efektif tertimbang tertinggi $6,02/mil), dengan korelasi negatif kuat r = -0,5921 antara kecepatan dan tarif/mil pada trip >= 0,5 mil (n = 8.744.695; A6). Pada transaksi Credit Card (78,20% volume; n = 7.097.497), perjalanan Non-Bandara > 10 mil mengalami lonjakan zero-tip rate hingga 50,60%–59,01% (median 0,00%), berkontras dengan rute Bandara jarak setara yang stabil memberi tip (zero-tip hanya 5,12%–6,68%; A4, A5)."
+      },
+      {
+        "judul": "3. Ekspansi Musiman +19,82% & Konsentrasi Koridor Utama",
+        "ringkasan": "Rata-rata perjalanan harian bertumbuh +19,82% dari Januari (91.237,3 trip/hari) ke Maret 2024 (109.318,5 trip/hari) dengan puncak harian pada Kamis 14 Maret 2024 (129.028 trip; $3,71 juta), diselingi lembah tajam pada tiga hari libur federal Senin (72.156–74.376 trip) dan puncak intensitas jam sibuk pukul 18:00 (657.668 trip; A1, A2, A8)."
+      }
+    ],
+    "tautan_ringkas": {
+      "github": "https://github.com/ariefff666/nyc-taxi-bigdata-analytics",
+      "dashboard": "https://nyc-taxi-bigdata-analytics.streamlit.app/"
+    }
+  },
+  "section_9_1_insight_utama": {
+    "heading": "9.1 Insight Utama",
+    "intro": "Enam insight utama dirumuskan dengan pola Temuan -> Bukti Numerik Eksak -> Makna/Penyebab -> Rekomendasi agar setiap keputusan operasional dapat ditelusuri langsung ke hasil query Bab 7 dan visualisasi dashboard Bab 8.",
+    "columns": [
+      "No",
+      "Temuan",
+      "Bukti (Angka & Visual)",
+      "Makna atau Penyebab",
+      "Rekomendasi",
+      "Sumber"
+    ],
+    "rows": [
+      {
+        "no": "1",
+        "temuan": "Asimetri ekstrem antara pangsa volume dan pendapatan pada rute Bandara dan Queens",
+        "bukti": "Bandara hanya 9,97% volume (905.089 trip) tetapi menghasilkan 28,12% pendapatan ($70.172.583,94 dari $249.504.323,43) dengan rata-rata tagihan $77,53 vs $21,95 Non-Bandara (3,53x). JFK ($83,61/trip; total $40,69 juta dari rute A7) dan LaGuardia ($67,52/trip) mendorong Queens menyumbang 22,63% pendapatan ($56,45 juta) meski porsi volumenya hanya 8,56%, sedangkan Newark (EWR) termahal $122,50/trip (tol $17,16 atau 14,01%). (Gambar 7.1, 7.2, V3, V7)",
+        "makna_penyebab": "Perjalanan bandara memiliki jarak jauh (rata-rata 13,43 mil vs 2,19 mil Non-Bandara), tarif flat JFK–Manhattan/rate tol lintas negara bagian EWR, serta extra fee khusus bandara ($6,12 pada LaGuardia), sehingga menghasilkan imbal hasil per transaksi jauh melampaui ritase dalam kota.",
+        "rekomendasi": "Operator armada perlu menyeimbangkan alokasi giliran (dispatch) ke antrean holding pool JFK dan LaGuardia terutama pada jendela kedatangan pesawat siang–sore, sambil melengkapi pengemudi dengan estimasi tol lintas wilayah EWR sebelum keberangkatan.",
+        "sumber": "A3, A7 | V3, V7"
+      },
+      {
+        "no": "2",
+        "temuan": "Puncak intensitas per jam terjadi pada Sore Sibuk (18:00) dan hari Kamis, bukan pada jam pergi kerja pagi",
+        "bukti": "Slot Sore Sibuk (16–19) mencatat intensitas tertinggi 607.587,3 trip/jam dengan puncak absolut pukul 18:00 (657.668 trip atau 7,25%; $17.833.166,36), jauh melampaui Pagi Sibuk 06–09 (278.131,0 trip/jam). Setelah normalisasi 65 Weekday vs 26 Weekend, pendapatan harian Weekday lebih tinggi 7,01% ($2.794.131,79 vs $2.610.990,66/hari) dengan Kamis menjadi hari tersibuk sepanjang minggu (113.079,8 trip/hari; $3,16 juta/hari) vs Senin (82.839,8 trip/hari). (Gambar 7.1, V1, V2)",
+        "makna_penyebab": "Pada pagi hari komuter Manhattan banyak bertumpu pada kereta bawah tanah (subway), sedangkan pukul 16:00–19:00 dan hari Kamis menumpukkan kepulangan kerja, aktivitas rekreasi/kuliner malam, serta perjalanan bisnis sebelum akhir pekan, ditambah surcharge jam sibuk yang mengerek rata-rata tagihan Sore Sibuk menjadi $28,26.",
+        "rekomendasi": "Pengemudi dan manajer shift sebaiknya menyelaraskan pergantian shift armada di luar jendela puncak 16:00–19:00 (misalnya pergantian pukul 14:30) serta memaksimalkan kesiapan unit pada hari Rabu–Sabtu.",
+        "sumber": "A1, A2 | V1, V2"
+      },
+      {
+        "no": "3",
+        "temuan": "Kemacetan terdalam dan tarif efektif per mil termahal justru berlangsung pada Siang Weekday (10:00–15:00)",
+        "bukti": "Siang Weekday mencatat kecepatan rata-rata terendah 9,50 mph (median 8,02 mph; 5,46 menit/mil) dan tarif efektif tertimbang tertinggi $6,02/mil (median $8,09/mil)—bahkan lebih lambat daripada Sore Sibuk Weekday (10,07 mph; $5,91/mil). Pada 8.744.695 perjalanan >= 0,5 mil, korelasi Pearson kecepatan vs tarif/mil bernilai negatif kuat r = -0,5921 (jam 05:00 tercepat 19,57 mph hanya $4,41/mil vs jam 17:00 9,62 mph sebesar $6,05/mil). (Gambar 7.2, V6)",
+        "makna_penyebab": "Tingginya kepadatan bongkar muat logistik komersial, aktivitas distrik perkantoran Midtown, serta jarak rata-rata pendek (3,20 mil) di koridor macet menyebabkan komponen biaya tunggu waktu argometer mendominasi jarak tempuh riil.",
+        "rekomendasi": "Perencana transportasi kota (NYC DOT) dapat memprioritaskan penertiban parkir bongkar muat jalur bus/taksi di koridor Midtown Center pada rentang 10:00–15:00, sementara calon penumpang rute pendek siang hari dapat diarahkan menggunakan moda rel untuk menghindari biaya kemacetan.",
+        "sumber": "A6 | V6"
+      },
+      {
+        "no": "4",
+        "temuan": "Polarisasi perilaku tip kartu kredit: zero-tip melonjak > 50% pada perjalanan Non-Bandara > 10 mil dan ketiadaan pencatatan tip tunai",
+        "bukti": "Credit Card mendominasi 78,20% volume (7.097.497 trip) dan 80,75% pendapatan ($201,48 juta), sementara Cash (1.250.402 trip) hanya mencatat 58 transaksi bertip > $0 (0,00%). Di dalam segmen Credit Card, Non-Bandara mencatat weighted tip 23,24% (median 26,45%), tetapi untuk jarak 10–20 mil (n = 62.792) dan > 20 mil (n = 5.972) zero-tip rate melonjak ke 50,60% dan 59,01% (median 0,00%), berbanding terbalik dengan Bandara pada 10–20 mil (20,56% weighted; zero-tip 5,12%) dan > 20 mil (18,03%; zero-tip 6,68%). (Gambar 7.1, 7.2, V4, V5)",
+        "makna_penyebab": "Pada perjalanan jarak pendek (< 1 mil: weighted tip 30,08%), tombol tip nominal tetap/pembulatan di layar TPEP menaikkan rasio persentase, sedangkan perjalanan Non-Bandara > 10 mil banyak mencakup koridor suburban atau transaksi negosiasi/kartu pra-bayar tanpa interaksi tip standar; sebaliknya pelancong bandara lebih terbiasa dengan persentase tip baku 18%–23%.",
+        "rekomendasi": "NYC TLC bersama penyedia terminal TPEP dapat menstandarkan antarmuka preset tip yang proporsional (mis. 15%/18%/20%) untuk rute jarak jauh non-bandara sekaligus menjaga konsistensi pencatatan elektronik pada transaksi Flex Fare (yang saat ini hanya 23,77% bertip positif).",
+        "sumber": "A4, A5 | V4, V5"
+      },
+      {
+        "no": "5",
+        "temuan": "Pertumbuhan musiman +19,82% selama Q1 2024 dan segmentasi koridor OD antarzona",
+        "bukti": "Rata-rata harian naik bertahap dari 91.237,3 trip/hari (Januari) -> 98.562,4 (Februari) -> 109.318,5 (Maret; +19,82%), dengan 7-day moving average (MA-7) meningkat dari 82.753,9 (7 Jan) ke 112.575,7 (15 Mar) dan puncak harian 14 Maret (129.028 trip). Penurunan tajam terjadi pada 3 hari libur federal Senin: 1 Jan (74.376), 15 Jan (73.617), dan 19 Feb (72.156). Di tingkat rute OD, Manhattan berpusat pada loop mikro Upper East Side South <-> North (62.710 & 55.609 trip; ~$15,60–$16,02), sedangkan Queens berpusat pada JFK -> Times Sq (18.694 trip; $94,18; $1,76 juta). (Gambar 7.2, V8a, V8b)",
+        "makna_penyebab": "Berakhirnya puncak musim dingin bulan Januari meningkatkan aktivitas perkantoran, pariwisata musim semi, dan mobilitas harian warga NYC sepanjang Februari–Maret, sedangkan hari libur federal menghilangkan lalu lintas komuter pagi dan korporat.",
+        "rekomendasi": "Operator armada disarankan menaikkan ketersediaan armada dan jadwal perawatan rutin sebelum bulan Maret serta menurunkan kapasitas operasional secara terencana pada hari libur federal Senin.",
+        "sumber": "A8 | V8a, V8b"
+      },
+      {
+        "no": "6",
+        "temuan": "Kombinasi partisi RANGE_BUCKET, clustering, dan column pruning menghemat hingga 98,64% pemindaian BigQuery serta model ML non-leakage mencapai R² > 0,90",
+        "bukti": "Tabel fact_taxi_trips memakan penyimpanan fisik Capacitor hanya 169,39 MB dari 2.662,89 MB logis (rasio ~15,7x). Pada uji tanpa cache 3 kali ulang (Sub-bab 7.3), Pair 1 memangkas pemindaian -98,64% (2.662,889 MB -> 36,292 MB) dan Pair 2 (6 kolom identik) memangkas -94,43% (508,207 MB -> 28,287 MB). Pada pemodelan MLlib (sampel 6% = 544.352; Sub-bab 7.4), LinearRegression mencapai RMSE $6,5777 / R² 0,9036 sedangkan GBTRegressor menurunkan MAE 12,77% ke $2,9334 dengan trip_distance (84,83%) sebagai penggerak dominan. (Gambar 4.2, 7.3, Tab 4)",
+        "makna_penyebab": "Integer Range Partitioning pada pickup_day_of_year memungkinkan BigQuery melompati 84 dari 91 partisi harian sembari menghindari kedaluwarsa otomatis 60 hari mode Sandbox pada partisi bertipe DATE, dan clustering PUBorough + payment_type menyaring blok mikro-partisi secara efisien.",
+        "rekomendasi": "Pertahankan arsitektur RANGE_BUCKET + pre-aggregated Parquet cubes (< 0,5 MB) untuk menjaga konsumsi BigQuery Sandbox jauh di bawah batas 1 TiB/bulan, serta gunakan model GBTRegressor bila memprioritaskan akurasi estimasi tarif mayoritas penumpang (MAE lebih rendah).",
+        "sumber": "7.3, 7.4 | Tab 4"
+      }
+    ]
+  },
+  "section_9_2_jawaban_pertanyaan": {
+    "heading": "9.2 Jawaban atas Pertanyaan Analisis",
+    "columns": [
+      "No",
+      "Pertanyaan Analisis",
+      "Jawaban Singkat Berbasis Data"
+    ],
+    "rows": [
+      {
+        "no": "Q1",
+        "pertanyaan": "Bagaimana pola distribusi volume perjalanan, jarak tempuh, durasi, dan total pendapatan NYC Yellow Taxi berdasarkan dimensi waktu (jam operasional, hari kerja vs akhir pekan) serta zona geografis penjemputan utama?",
+        "jawaban": "Dari 9.075.541 perjalanan bersih ($249,50 juta; rata-rata 3,31 mil dan 15,57 menit), volume per slot waktu terbesar dihimpun slot Siang 10–15 (2.934.773 trip / 32,34%; $79,81 juta), tetapi intensitas tertinggi berada di Sore Sibuk 16–19 (607.587,3 trip/jam) dengan puncak jam 18:00 (657.668 trip / 7,25%) dan minimum jam 04:00 (51.984 trip). Setelah dinormalisasi, intensitas harian Weekday (100.183,2 trip/hari) hanya unggul 1,60% dari Weekend (98.601,3 trip/hari), namun pendapatannya +7,01% lebih tinggi ($2,79 juta vs $2,61 juta/hari) dengan hari Kamis tertinggi (113.079,8 trip/hari). Secara spasial, Manhattan mendominasi 89,94% volume (Midtown Center #1: 435.699 trip) tetapi Queens meraih 22,63% pendapatan ($56,45 juta) dari 8,56% volume berkat JFK Airport (#1 pendapatan zona: $32,97 juta) dan LaGuardia ($18,48 juta) (A1–A3)."
+      },
+      {
+        "no": "Q2",
+        "pertanyaan": "Faktor-faktor operasional dan geografis apa saja (kecepatan/kemacetan, rute bandara vs non-bandara, metode pembayaran, dan biaya tambahan) yang memengaruhi besaran tarif efektif per mil serta variasi persentase pemberian tip pada transaksi kartu kredit?",
+        "jawaban": "Kemacetan terbukti berbanding terbalik kuat dengan tarif efektif per mil (Pearson r = -0,5921 pada 8.744.695 trip >= 0,5 mil): Siang Weekday adalah periode termacet (9,50 mph) dan termahal ($6,02/mil tertimbang) dibanding dini hari jam 05:00 (19,57 mph; $4,41/mil). Rute Bandara menghasilkan tagihan rata-rata 3,53x Non-Bandara ($77,53 vs $21,95) karena tarif dasar tinggi ($55,83), tol ($4,73, hingga $17,16 di EWR), extra fee ($3,45; LGA $6,12), dan airport fee ($1,34), sedangkan Non-Bandara didominasi congestion surcharge $2,24 (10,20%). Dari metode bayar, Credit Card menguasai 78,20% volume dan mencatat hampir seluruh tip elektronik ($4,19/trip vs 58 trip bertip dari 1,25 juta transaksi Cash). Pada Credit Card (n = 7.097.497), tip tertimbang Non-Bandara lebih tinggi (23,24% vs Bandara 20,99%) terdorong rute < 1 mil (30,08%), tetapi anjlok drastis pada jarak > 10 mil (zero-tip 50,60%–59,01%) dibandingkan rute Bandara (zero-tip hanya 5,12%–6,68%) (A4–A7)."
+      },
+      {
+        "no": "Q3",
+        "pertanyaan": "Rute Origin-Destination antar-zona mana yang paling dominan di tiap Borough, bagaimana tren pergerakan harian (7-day moving average), dan seberapa akurat model Machine Learning dalam memprediksi total tarif (total_amount)?",
+        "jawaban": "Koridor OD dominan mencerminkan peran tiap wilayah: Manhattan didominasi perjalanan jarak ~1 mil Upper East Side South <-> North (62.710 dan 55.609 trip; $15,60–$16,02), Queens dipimpin rute bandara ke pusat Manhattan yaitu JFK -> Times Sq (18.694 trip; 18,00 mil; $94,18) dan LaGuardia -> Times Sq (17.274 trip; $76,80), Brooklyn pada Cobble Hill -> Brooklyn Heights (268 trip), Bronx pada Mott Haven -> East Harlem North (84 trip), Staten Island pada Arrochar -> Bay Ridge (10 trip), dan EWR internal bandara (26 trip). Selama 91 hari Q1 2024 terjadi pertumbuhan +19,82% dari Januari ke Maret dengan MA-7 naik dari 82.753,9 (7 Jan) menjadi 112.575,7 (15 Mar), puncak 14 Maret (129.028 trip), serta lembah di tiga hari libur federal Senin. Dalam pemodelan MLlib (6% sampel = 544.352; 7 fitur non-leakage), kedua model menembus R² > 0,90: LinearRegression mencapai RMSE $6,5777 / MAE $3,3627 / R² 0,9036 sedangkan GBTRegressor memangkas MAE sebesar 12,77% menjadi $2,9334 (RMSE $6,6342 / R² 0,9019) dengan trip_distance berkontribusi 84,83% (A8, 7.4)."
+      }
+    ]
+  },
+  "section_9_3_rekomendasi_tindakan": {
+    "heading": "9.3 Rekomendasi Tindakan",
+    "intro": "Berdasarkan temuan terukur dari Tahap 7 dan dashboard interaktif Tahap 8, disusun enam rekomendasi tindakan operasional dan teknis yang ditujukan langsung kepada pihak terkait.",
+    "columns": [
+      "Pihak Dituju",
+      "Rekomendasi Tindakan Konkret",
+      "Target Lokasi / Waktu",
+      "Dasar Bukti & Dampak Diharapkan"
+    ],
+    "rows": [
+      {
+        "pihak": "Pengemudi Taksi (Yellow Cab Drivers)",
+        "tindakan": "Prioritaskan penjemputan di holding pool JFK dan LaGuardia atau koridor Midtown–Times Sq menjelang Sore Sibuk (16:00–19:00) dan hari Kamis, serta hindari pergantian shift pada pukul 17:00–18:30.",
+        "target": "JFK Airport, LaGuardia, Midtown Center | Pukul 15:00–20:00 (khususnya Rabu–Kamis)",
+        "dampak": "A1, A2, A3, A7: rute Bandara bernilai $67,52–$83,61/trip dengan zero-tip rendah (5,1%–6,7%), sedangkan pukul 18:00 memiliki intensitas tertinggi 657.668 trip."
+      },
+      {
+        "pihak": "Operator Armada (Fleet Dispatchers & Medallion Managers)",
+        "tindakan": "Terapkan jadwal dinamis bertahap mengikuti tren musiman Q1: jadwalkan inspeksi & perawatan armada pada minggu awal Januari serta hari libur federal Senin, lalu turunkan 100% ketersediaan unit aktif pada bulan Maret.",
+        "target": "Seluruh garasi armada NYC | Januari–Maret (khusus hari libur Senin & minggu ke-2 Maret)",
+        "dampak": "A8: permintaan harian tumbuh +19,82% dari Jan (91,2 rb/hari) ke Mar (109,3 rb/hari, puncak 14 Mar 129.028 trip) dan anjlok ke 72,2–74,4 rb pada hari libur Senin."
+      },
+      {
+        "pihak": "Regulator (NYC Taxi & Limousine Commission / TLC)",
+        "tindakan": "Lakukan evaluasi skema pencatatan transaksi elektronik agar mitra agregator pada kategori Flex Fare (payment_type=0, 628.246 trip) menyertakan rincian penumpang dan flag tip secara konsisten, serta tinjau opsi preset tip persentase di TPEP untuk rute non-bandara jarak jauh.",
+        "target": "Sistem pencatatan TPEP & agregator e-hail Flex Fare | Seluruh 5 borough",
+        "dampak": "Tahap 5 & A4–A5: 751.962 baris awal ber-NULL serentak pada payment_type=0 dan zero-tip rate Credit Card Non-Bandara > 10 mil mencapai 50,60%–59,01%."
+      },
+      {
+        "pihak": "Perencana Transportasi Kota (NYC DOT)",
+        "tindakan": "Fokuskan rekayasa prioritas lajur dan penindakan parkir ganda kendaraan logistik di koridor Midtown Center – Upper East Side pada jendela Siang Hari Kerja (10:00–15:00), bukan semata jam pulang kantor.",
+        "target": "Midtown Center, Midtown East, UES South/North | Senin–Jumat 10:00–15:00",
+        "dampak": "A6: Siang Weekday memiliki kecepatan terendah 9,50 mph (lebih lambat dari Sore Sibuk 10,07 mph) dan biaya kemacetan $6,02/mil tertimbang (r = -0,5921)."
+      },
+      {
+        "pihak": "Perencana Transportasi Kota & Pengelola Bandara (Port Authority NY/NJ)",
+        "tindakan": "Perkuat promosi koneksi angkutan massal terintegrasi (AirTrain / Express Bus) pada rute JFK <-> Times Sq dan LaGuardia <-> Midtown, terutama bagi pelancong yang sensitif terhadap tol dan biaya tambahan bandara.",
+        "target": "Koridor JFK/LGA <-> Midtown Manhattan | Seluruh jam operasional",
+        "dampak": "A8 & A7: JFK -> Times Sq (18.694 trip; rata-rata 53,59 menit; $94,18) dan LGA -> Times Sq (17.274 trip; $76,80) adalah rute lintas borough tersibuk."
+      },
+      {
+        "pihak": "Tim Data Engineering & Pengembang Aplikasi Mobilitas",
+        "tindakan": "Pertahankan arsitektur tabel terpartisi RANGE_BUCKET + clustering serta kubus Parquet teragregasi (< 0,5 MB) untuk analitik real-time berbiaya rendah, dan gunakan estimator GBTRegressor untuk fitur estimasi tarif awal penumpang di aplikasi.",
+        "target": "Pipeline BigQuery Sandbox & layanan estimasi tarif aplikasi penumpang",
+        "dampak": "7.3 & 7.4: pemindaian BigQuery turun -94,43% hingga -98,64% dan GBTRegressor menekan kesalahan rata-rata MAE 12,77% ke $2,9334 (R² 0,9019)."
+      }
+    ]
+  },
+  "section_9_4_keterbatasan_dan_pengembangan": {
+    "heading": "9.4 Keterbatasan dan Pengembangan",
+    "items": [
+      {
+        "aspek": "1. Ketidaktercatatan Tip Pembayaran Tunai (Reporting Bias)",
+        "keterbatasan": "Argometer TPEP NYC TLC hanya merekam tip secara otomatis pada transaksi Credit Card (payment_type = 1), sedangkan 1.250.402 transaksi tunai (Cash, 13,78%) tercatat tip = $0 pada 99,995% baris (hanya 58 baris bertip positif). Akibatnya analisis tip (A5) hanya merepresentasikan penumpang non-tunai.",
+        "saran_pengembangan": "Integrasikan survei pelengkap atau skema pelaporan tip pengemudi teragregasi serta bandingkan pola pembulatan tarif tunai untuk memperkirakan perilaku tip kelompok non-kartu."
+      },
+      {
+        "aspek": "2. Kebutuhan Imputasi pada Baris payment_type = 0 (Flex Fare)",
+        "keterbatasan": "Sebanyak 751.962 baris awal (7,87%) memiliki nilai NULL serentak pada lima atribut operasional (passenger_count, RatecodeID, store_and_fwd_flag, congestion_surcharge, Airport_fee). Meskipun ditangani secara non-destruktif melalui imputasi eksplisit (median passenger_count = 1, RatecodeID = 99, flag 'U', surcharge = 0.0), distribusi riil penumpang dan asal pungutan surcharge pada subset tersebut tetap bersifat aproksimasi.",
+        "saran_pengembangan": "Berkoordinasi dengan skema dokumentasi vendor penyedia data Flex Fare/e-hail agar informasi jumlah penumpang dan rincian surcharge dipetakan secara konsisten sejak proses ingesti."
+      },
+      {
+        "aspek": "3. Jendela Waktu 1 Kuartal & Cakupan Moda Tunggal",
+        "keterbatasan": "Analisis dibatasi pada Q1 2024 (91 hari bulan Januari–Maret yang didominasi musim dingin awal tahun di New York) dan hanya mencakup Yellow Taxi tanpa melibatkan Green Taxi (Boro Cab) di outer-borough maupun armada FHV (Uber/Lyft), serta tanpa data curah hujan/suhu harian.",
+        "saran_pengembangan": "Perluas cakupan menjadi 12 bulan penuh (Q1–Q4 2024) dengan menggabungkan dataset FHVHV NYC TLC serta data cuaca harian NOAA guna menangkap efek musim panas, badai salju, dan kompetisi antar-moda."
+      },
+      {
+        "aspek": "4. Granularitas Spasial Level Zona TLC (Tanpa Koordinat GPS Titik)",
+        "keterbatasan": "Sejak pertengahan 2016 NYC TLC menghapus kolom latitude/longitude persis demi privasi penumpang dan menggantinya dengan 265 ID zona poligon [1], serta terdapat 28.925 trip (0,32%) dengan lokasi asal Unknown/N/A.",
+        "saran_pengembangan": "Padukan tabel aggregasi zona dengan peta GeoJSON resmi NYC TLC Taxi Zones pada dashboard lanjutan (choropleth map) untuk visualisasi spasial berbatas poligon."
+      },
+      {
+        "aspek": "5. Batasan Teknis Google BigQuery Sandbox & Adaptasi Skema",
+        "keterbatasan": "Mode gratis BigQuery Sandbox memberlakukan masa kedaluwarsa tabel/partisi 60 hari (sehingga partisi berbasis kolom DATE akan langsung menghapus data historis Q1 2024 dan memaksa adaptasi ke Integer Range Partitioning RANGE_BUCKET(pickup_day_of_year, 1..92)), membatasi kuota aktif 10 GiB (terpakai 6,5195 GiB), serta melarang perintah DML dan GCS bucket.",
+        "saran_pengembangan": "Jika diimplementasikan pada skala produksi lintas tahun, aktifkan akun penagihan terkontrol atau migrasi ke partisi waktu tahunan dengan lifecycle archival ke Cold Storage / GCS."
+      },
+      {
+        "aspek": "6. Kapasitas Sampling & Kedalaman Pohon Model MLlib Lokal",
+        "keterbatasan": "Pelatihan GBTRegressor pada laptop RAM 16 GB menggunakan sampel 6% (544.352 baris) dengan kedalaman pohon maxDepth = 6 dan 25 iterasi; hasil menunjukkan RMSE LinearRegression masih sedikit lebih baik ($6,5777 vs $6,6342) karena pohon kedalaman terbatas kurang mulus melakukan ekstrapolasi pada segelintir perjalanan sangat jauh.",
+        "saran_pengembangan": "Lakukan validasi lintas-lipat (cross-validation) dengan tuning maxIter lebih tinggi, pengkodean target rata-rata rute OD, atau pelatihan di cluster cloud Spark/BigQuery ML pada populasi penuh 9,07 juta baris."
+      }
+    ]
+  },
+  "section_9_5_refleksi_etika": {
+    "heading": "9.5 Refleksi Etika",
+    "aspects": [
+      {
+        "aspek": "Privasi & Anonimisasi Data Penumpang",
+        "uraian": "Dataset publik NYC TLC Q1 2024 tidak memuat nama penumpang, nomor telepon, kartu kredit, identitas pengemudi/nomor medali, maupun koordinat GPS presisi rumah/tujuan; lokasi hanya diwakili ID zona TLC [1]. Proyek ini juga hanya memublikasikan kubus agregasi statistik di GitHub dan dashboard tanpa menyertakan catatan transaksi individual mentah."
+      },
+      {
+        "aspek": "Bias Data & Keadilan Layanan (Algorithmic Fairness)",
+        "uraian": "Data Yellow Taxi terkonsentrasi hampir 90% di Manhattan dan bandara Queens, sedangkan Bronx, Brooklyn, dan Staten Island kurang dari 1,2% gabungan (karena wilayah luar Manhattan banyak dilayani Green Taxi dan FHV). Mengambil kebijakan kota semata dari data Yellow Taxi tanpa kesadaran bias spasial ini berisiko mengabaikan kebutuhan mobilitas warga outer-borough; oleh karena itu rekomendasi di Sub-bab 9.3 secara eksplisit membatasi klaim pada ekosistem Yellow Cab dan menyarankan integrasi data multi-moda."
+      },
+      {
+        "aspek": "Keamanan Kredensial & Integritas Lingkungan Cloud",
+        "uraian": "Seluruh kunci privat Service Account Google Cloud (`gcp-key.json`) dan konfigurasi environment (`.env`) diblokir sejak awal di `.gitignore`, tidak pernah diunggah ke GitHub maupun dipakai di aplikasi Streamlit Community Cloud publik (dashboard membaca kubus Parquet teragregasi `0,4894 MB`), dan seluruh objek riset diisolasi dalam dataset terpisah `nyc_taxi_dw` tanpa menyentuh dataset lain di project `acefile-481917`."
+      },
+      {
+        "aspek": "Kepatuhan Lisensi Data & Reproduksibilitas",
+        "uraian": "Dataset publik NYC TLC digunakan di bawah ketentuan NYC Open Data Terms of Use untuk tujuan analitik dan edukasi, data mentah pada `data/raw/` dijaga 100% read-only tanpa modifikasi, dan kode sumber proyek dirilis terbuka di bawah lisensi MIT dengan log transformasi transparan."
+      }
+    ]
+  },
+  "daftar_pustaka_ieee": {
+    "heading": "Daftar Pustaka",
+    "style": "IEEE",
+    "references": [
+      {
+        "key": "[1]",
+        "citation": "New York City Taxi and Limousine Commission (TLC), \"TLC Trip Record Data,\" City of New York. [Online]. Available: https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page"
+      },
+      {
+        "key": "[2]",
+        "citation": "N. Ferreira, J. Poco, H. T. Vo, J. Freire, and C. T. Silva, \"Visual Exploration of Big Spatio-Temporal Urban Data: A Study of New York City Taxi Trips,\" IEEE Trans. Vis. Comput. Graph., vol. 19, no. 12, Dec. 2013, doi: 10.1109/TVCG.2013.226."
+      },
+      {
+        "key": "[3]",
+        "citation": "T. Erl, W. Khattak, and P. Buhler, Big Data Fundamentals: Concepts, Drivers & Techniques. Boston, MA, USA: Prentice Hall, 2016."
+      },
+      {
+        "key": "[4]",
+        "citation": "M. Zaharia et al., \"Apache Spark: A Unified Engine for Big Data Processing,\" Commun. ACM, vol. 59, no. 11, pp. 56–65, Nov. 2016, doi: 10.1145/2934664."
+      },
+      {
+        "key": "[5]",
+        "citation": "Google Cloud, \"Use the BigQuery sandbox,\" Google Cloud Documentation. [Online]. Available: https://cloud.google.com/bigquery/docs/sandbox"
+      },
+      {
+        "key": "[6]",
+        "citation": "Microsoft, \"Excel specifications and limits,\" Microsoft Support. [Online]. Available: https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3"
+      },
+      {
+        "key": "[7]",
+        "citation": "Apache Software Foundation, \"Apache Parquet Documentation,\" Apache Software Foundation. [Online]. Available: https://parquet.apache.org/docs/"
+      },
+      {
+        "key": "[8]",
+        "citation": "Snowflake Inc. (Streamlit), \"Streamlit Documentation,\" Snowflake Inc. [Online]. Available: https://docs.streamlit.io/"
+      },
+      {
+        "key": "[9]",
+        "citation": "Plotly Technologies Inc., \"Plotly Open Source Graphing Library for Python,\" Plotly Technologies Inc. [Online]. Available: https://plotly.com/python/"
+      }
+    ]
+  },
+  "lampiran_a_tautan_dan_reproduksi": {
+    "heading": "Lampiran A. Tautan dan Langkah Reproduksi",
+    "items": [
+      {
+        "item": "Repository GitHub",
+        "isi": "https://github.com/ariefff666/nyc-taxi-bigdata-analytics"
+      },
+      {
+        "item": "Dashboard Interaktif (Publik)",
+        "isi": "https://nyc-taxi-bigdata-analytics.streamlit.app/"
+      },
+      {
+        "item": "Video Demo (3 Menit)",
+        "isi": "[ISI TAUTAN VIDEO DEMO 3 MENIT SEBELUM SUBMIT]"
+      },
+      {
+        "item": "Langkah Menjalankan Ulang (Reproduksi Penuh)",
+        "isi": "1) Kloning repo & pasang dependensi (`pip install -r requirements.txt`) dengan Python 3.13 + JDK 21, lalu simpan `gcp-key.json` & `.env` (`GCP_PROJECT_ID=acefile-481917`, `BQ_DATASET=nyc_taxi_dw`). 2) Tahap 2–3 Akuisisi & Profil: jalankan `src/acquisition/download_data.py`, `src/acquisition/profile_raw.py`, dan `src/acquisition/initial_filter.py`. 3) Tahap 5 Cleaning PySpark: jalankan `src/cleaning/clean_taxi_data.py` & `src/cleaning/plot_cleaning_funnel.py`. 4) Tahap 4 & 6 Warehouse BigQuery: jalankan `src/storage/setup_bigquery.py`, `src/storage/generate_architecture_diagram.py`, dan `src/aggregation/build_analytics_table.py`. 5) Tahap 7 Analisis, Benchmark & ML: jalankan `src/analysis/run_analyses.py`, `src/analysis/benchmark_optimization.py`, `src/ml/train_fare_model.py`, `src/analysis/plot_stage7_figures.py`, dan `src/analysis/build_dashboard_metadata.py`. 6) Tahap 8 Dashboard: jalankan `streamlit run dashboard/app.py` (cukup `pip install -r dashboard/requirements.txt` tanpa `gcp-key.json`)."
+      }
+    ]
+  },
+  "lampiran_b_log_pengerjaan": {
+    "heading": "Lampiran B. Log Pengerjaan Individu",
+    "note": "Daftar riwayat commit aktual dari repositori Git (akan disinkronkan ulang otomatis dari git log saat kompilasi laporan Word pada Tahap 10).",
+    "columns": [
+      "Tanggal",
+      "Tahap",
+      "Aktivitas",
+      "Bukti (Commit / Artefak)"
+    ],
+    "rows": [
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Fase 0",
+        "aktivitas": "Inisialisasi struktur folder proyek, .gitignore, dependensi, & README awal",
+        "bukti": "Commit a85fd1a + c219c9b (MIT License)"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 1",
+        "aktivitas": "Evaluasi kasus bisnis, perumusan Q1–Q3, penetapan KPI, & justifikasi Big Data",
+        "bukti": "Commit 72bc078 | report/drafts/bab1.json"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 2",
+        "aktivitas": "Profiling data mentah Q1 2024 (9.554.778 baris), bukti 5V, & Data Dictionary awal",
+        "bukti": "Commit bd4d2b3 | src/acquisition/profile_raw.py"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 3",
+        "aktivitas": "Akuisisi dataset resmi NYC TLC & penyaringan awal cakupan Q1 2024 (-21 baris)",
+        "bukti": "Commit 87d061a | src/acquisition/download_data.py & initial_filter.py"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 4",
+        "aktivitas": "Perancangan penyimpanan multi-lapis, setup BigQuery Sandbox, & diagram arsitektur",
+        "bukti": "Commit 53a011f | outputs/screenshots/stage4_bq_storage.png & stage4_bq_table.png"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 5",
+        "aktivitas": "Pipeline validasi & pembersihan PySpark (5+ aturan; 9.075.541 baris bersih) + unggah BigQuery",
+        "bukti": "Commit d9b0b59 | src/cleaning/clean_taxi_data.py"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 6",
+        "aktivitas": "Rekayasa 16 fitur turunan, double LEFT JOIN zona, dim_calendar, & partisi RANGE_BUCKET",
+        "bukti": "Commit 856b15a | src/aggregation/build_analytics_table.py"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 7",
+        "aktivitas": "Eksekusi 8 query A1–A8, benchmark optimasi BigQuery (-98,64%/-94,43%), MLlib, & 5 kubus dashboard",
+        "bukti": "Commit d059854 | src/analysis/* & src/ml/train_fare_model.py"
+      },
+      {
+        "tanggal": "2026-12-06",
+        "tahap": "Tahap 8",
+        "aktivitas": "Pembuatan dashboard interaktif Streamlit & Plotly tema dark Manhattan Night, perbaikan safe_div, & deploy Streamlit Cloud",
+        "bukti": "Commit 9569eb4, 1517e0f, c6ca164 | https://nyc-taxi-bigdata-analytics.streamlit.app/"
+      }
+    ]
+  },
+  "lampiran_c_integritas_akademik": {
+    "heading": "Lampiran C. Pernyataan Integritas Akademik",
+    "declaration": "Saya menyatakan project ini saya kerjakan sendiri, seluruh sumber dirujuk dengan benar, dan penggunaan alat bantu AI saya cantumkan di bawah ini beserta bagian yang dibantu.",
+    "ai_usage": "Ada — asisten pengkodean berbasis AI (Google Antigravity) dimanfaatkan sebagai mitra diskusi perancangan arsitektur hibrida Jalur C, bantuan penulisan serta debugging skrip PySpark (Windows Arrow Parquetwriter), query SQL BigQuery (adaptasi RANGE_BUCKET Sandbox), aplikasi Streamlit/Plotly, dan penyuntingan Bahasa Indonesia baku. Seluruh pengunduhan dan validasi data, pengelolaan akun/kredensial Google Cloud BigQuery dan GitHub pribadi, eksekusi pipeline, pengujian dashboard, deployment publik ke Streamlit Community Cloud, serta penelaahan akurasi setiap angka dan kesimpulan akademik dipertanggungjawabkan sepenuhnya oleh Muhammad Arief Pratama (NIM 09021182328020).",
+    "signature": "Muhammad Arief Pratama (NIM 09021182328020)"
+  },
+  "lampiran_d_checklist": {
+    "heading": "Lampiran D. Checklist Sebelum Pengumpulan",
+    "items": [
+      {
+        "item": "Dataset memenuhi syarat volume dan terdaftar di dosen",
+        "status": true,
+        "bukti": "9.554.778 baris mentah (>= 500.000 syarat template, 19,11x lipat) & unik dibanding 16 dataset rekan kelas."
+      },
+      {
+        "item": "Bab 1 sampai 9 lengkap sesuai urutan tahap",
+        "status": true,
+        "bukti": "Seluruh draf bab1.json hingga bab9.json telah tersusun lengkap dan terverifikasi terhadap metrik aktual."
+      },
+      {
+        "item": "Data mentah tidak diubah; seluruh perubahan ada di log cleaning",
+        "status": true,
+        "bukti": "data/raw/ terjaga read-only dengan hash SHA-256 (stage3_acquisition_log.json) & log cleaning di stage5_cleaning_report.json."
+      },
+      {
+        "item": "Satuan konsisten dan metrik kualitas data sebelum-sesudah tersedia",
+        "status": true,
+        "bukti": "Satuan mil, menit, mph, USD, DATETIME NYC konsisten; tabel kualitas 9.554.757 -> 9.075.541 (0 NULL) terdokumentasi di Bab 5."
+      },
+      {
+        "item": "Minimal 8 analisis dengan metrik performa",
+        "status": true,
+        "bukti": "8 query (A1–A8) + Benchmark Sub-bab 7.3 (Pair 1 -98,64%, Pair 2 -94,43%) + ML Sub-bab 7.4 terdokumentasi di Bab 7."
+      },
+      {
+        "item": "Dashboard dapat diakses dosen dan memiliki filter",
+        "status": true,
+        "bukti": "Online di https://nyc-taxi-bigdata-analytics.streamlit.app/ dengan 6 filter sidebar, 4 preset cepat, 8 visual V1–V8, & bukti stage8_dashboard.png."
+      },
+      {
+        "item": "Minimal 5 insight dengan angka yang dapat ditelusuri",
+        "status": true,
+        "bukti": "6 insight pada Sub-bab 9.1 dengan angka eksak yang tertaut langsung ke A1–A8 & 7.3–7.4."
+      },
+      {
+        "item": "Repository berisi README, kode, dan commit bertahap; tanpa kredensial",
+        "status": true,
+        "bukti": "12+ commit bertahap sejak Fase 0 di ariefff666/nyc-taxi-bigdata-analytics; gcp-key.json, .env, & data/* diblokir oleh .gitignore."
+      },
+      {
+        "item": "Semua teks petunjuk template sudah dihapus",
+        "status": true,
+        "bukti": "Diaudit otomatis oleh skrip scripts/generate_report.py saat kompilasi dokumen Word pada Fase 10 (0 teks petunjuk miring tersisa)."
+      }
+    ]
+  }
+}
