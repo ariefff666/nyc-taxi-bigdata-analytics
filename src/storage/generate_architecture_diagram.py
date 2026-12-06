@@ -395,7 +395,7 @@ def main() -> None:
             ("Lapisan Analytics (Star Schema)", "bold", "#0F172A"),
             ("• Lokal: data/analytics/", "normal", "#1E293B"),
             ("• BigQuery: fact_taxi_trips", "bold", "#1D4ED8"),
-            ("  PARTITION BY pickup_date", "normal", "#1E3A8A"),
+            ("  PARTITION BY day_of_year (1–91)", "normal", "#1E3A8A"),
             ("  CLUSTER BY PUBorough, payment", "normal", "#1E3A8A"),
             ("• JOIN: taxi_zone_lookup (2x)", "normal", "#1E293B"),
             ("  & dim_calendar (91 hari)", "normal", "#1E293B"),

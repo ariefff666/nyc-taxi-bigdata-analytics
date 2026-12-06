@@ -290,6 +290,7 @@ def export_bigquery_storage_report(
     for tbl_item in client.list_tables(dataset_ref):
         tbl = client.get_table(tbl_item.reference)
         tp = tbl.time_partitioning
+        rp = tbl.range_partitioning
         tables_summary.append(
             {
                 "table_id": f"{tbl.project}.{tbl.dataset_id}.{tbl.table_id}",
@@ -301,6 +302,16 @@ def export_bigquery_storage_report(
                 "num_columns": len(tbl.schema),
                 "time_partitioning": (
                     {"type": tp.type_, "field": tp.field} if tp else None
+                ),
+                "range_partitioning": (
+                    {
+                        "field": rp.field,
+                        "start": rp.range_.start,
+                        "end": rp.range_.end,
+                        "interval": rp.range_.interval,
+                    }
+                    if rp
+                    else None
                 ),
                 "clustering_fields": list(tbl.clustering_fields or []),
                 "created_utc": tbl.created.isoformat() if tbl.created else None,

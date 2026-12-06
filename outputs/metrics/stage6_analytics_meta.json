@@ -1,0 +1,654 @@
+{
+  "built_at_wib": "2026-12-06T22:03:06.191162+07:00",
+  "elapsed_sec": 46.9,
+  "project_id": "acefile-481917",
+  "dataset_id": "nyc_taxi_dw",
+  "table_name": "acefile-481917.nyc_taxi_dw.fact_taxi_trips",
+  "row_count": 9075541,
+  "column_count": 36,
+  "sandbox_quota_usage": {
+    "total_dataset_logical_bytes": 7000286973,
+    "total_dataset_logical_gib": 6.5195,
+    "sandbox_storage_limit_gib": 10.0,
+    "pct_of_10gib_limit": 65.2,
+    "stage6_query_bytes_processed": 8172081453,
+    "stage6_query_gib_processed": 7.6108,
+    "sandbox_monthly_query_limit_gib": 1024.0,
+    "pct_of_1tib_monthly_limit": 0.7432
+  },
+  "join_integrity": {
+    "clean_input_rows": 9075541,
+    "fact_output_rows": 9075541,
+    "unopt_output_rows": 9075541,
+    "row_preservation_1_to_1": true,
+    "calendar_days": 91,
+    "distinct_pickup_dates": 91,
+    "min_pickup_date": "2024-01-01",
+    "max_pickup_date": "2024-03-31",
+    "unmatched_pu_rows": 27438,
+    "unmatched_do_rows": 38245,
+    "pu_loc_264_265_rows": 28925,
+    "do_loc_264_265_rows": 69851
+  },
+  "airport_zones_verified": [
+    {
+      "LocationID": 1,
+      "Borough": "EWR",
+      "Zone": "Newark Airport",
+      "service_zone": "EWR"
+    },
+    {
+      "LocationID": 132,
+      "Borough": "Queens",
+      "Zone": "JFK Airport",
+      "service_zone": "Airports"
+    },
+    {
+      "LocationID": 138,
+      "Borough": "Queens",
+      "Zone": "LaGuardia Airport",
+      "service_zone": "Airports"
+    }
+  ],
+  "derived_feature_checks": {
+    "invalid_non_cc_tip_pct_rows": 0,
+    "airport_trip_count": 905089,
+    "airport_trip_pct": 9.9728,
+    "non_airport_trip_count": 8170452,
+    "weekend_trip_count": 2563635,
+    "weekend_trip_pct": 28.2477,
+    "weekday_trip_count": 6511906,
+    "credit_card_tip_pct_count": 7097497,
+    "credit_card_tip_pct_avg": 25.3407,
+    "credit_card_tip_pct_median": 26.17,
+    "credit_card_tip_pct_p99": 53.1,
+    "credit_card_tip_pct_max": 400000.0,
+    "fare_per_mile_avg": 8.2489,
+    "fare_per_mile_median": 7.2,
+    "fare_per_mile_p99": 20.1667,
+    "fare_per_mile_max": 34800.0
+  },
+  "time_slot_distribution": [
+    {
+      "time_slot": "Siang (10-15)",
+      "trip_count": 2934773,
+      "pct": 32.3372
+    },
+    {
+      "time_slot": "Malam/Dini Hari (20-05)",
+      "trip_count": 2597895,
+      "pct": 28.6252
+    },
+    {
+      "time_slot": "Sore Sibuk (16-19)",
+      "trip_count": 2430349,
+      "pct": 26.7791
+    },
+    {
+      "time_slot": "Pagi Sibuk (06-09)",
+      "trip_count": 1112524,
+      "pct": 12.2585
+    }
+  ],
+  "puborough_distribution": [
+    {
+      "PUBorough": "Manhattan",
+      "trip_count": 8162819,
+      "pct": 89.9431
+    },
+    {
+      "PUBorough": "Queens",
+      "trip_count": 776719,
+      "pct": 8.5584
+    },
+    {
+      "PUBorough": "Brooklyn",
+      "trip_count": 85954,
+      "pct": 0.9471
+    },
+    {
+      "PUBorough": "Unknown",
+      "trip_count": 27438,
+      "pct": 0.3023
+    },
+    {
+      "PUBorough": "Bronx",
+      "trip_count": 20908,
+      "pct": 0.2304
+    },
+    {
+      "PUBorough": "N/A",
+      "trip_count": 1487,
+      "pct": 0.0164
+    },
+    {
+      "PUBorough": "Staten Island",
+      "trip_count": 147,
+      "pct": 0.0016
+    },
+    {
+      "PUBorough": "EWR",
+      "trip_count": 69,
+      "pct": 0.0008
+    }
+  ],
+  "partitions_summary": {
+    "partition_strategy": "RANGE_BUCKET(pickup_day_of_year, GENERATE_ARRAY(1, 92, 1))",
+    "partition_column": "pickup_day_of_year",
+    "clustering_columns": [
+      "PUBorough",
+      "payment_type"
+    ],
+    "sandbox_partitioning_note": "BigQuery Sandbox enforces an immutable 60-day partition_expiration_ms on DATE/TIMESTAMP TimePartitioning tables relative to each partition's date value (immediately dropping historical 2024 partitions). Integer Range Partitioning on pickup_day_of_year (1..91) preserves all 9,075,541 historical Q1 2024 rows under the 60-day table-level expiration while maintaining 91 exact daily partitions and partition pruning.",
+    "daily_partition_count": 91,
+    "special_partition_count": 0,
+    "special_partition_rows": 0,
+    "min_partition_id": "1",
+    "max_partition_id": "91",
+    "min_rows_per_partition": 64231,
+    "avg_rows_per_partition": 99731.2,
+    "max_rows_per_partition": 129028,
+    "total_partition_logical_bytes": 2792241644
+  },
+  "local_analytics_exports": [
+    {
+      "filename": "dim_calendar.parquet",
+      "path": "data/analytics/dim_calendar.parquet",
+      "rows": 91,
+      "columns": 11,
+      "size_bytes": 4730,
+      "size_kb": 4.62,
+      "size_mb": 0.0045
+    },
+    {
+      "filename": "daily_borough_payment_summary.parquet",
+      "path": "data/analytics/daily_borough_payment_summary.parquet",
+      "rows": 4199,
+      "columns": 19,
+      "size_bytes": 186264,
+      "size_kb": 181.9,
+      "size_mb": 0.1776
+    },
+    {
+      "filename": "hourly_mobility_summary.parquet",
+      "path": "data/analytics/hourly_mobility_summary.parquet",
+      "rows": 643,
+      "columns": 15,
+      "size_bytes": 50990,
+      "size_kb": 49.79,
+      "size_mb": 0.0486
+    },
+    {
+      "filename": "od_route_summary.parquet",
+      "path": "data/analytics/od_route_summary.parquet",
+      "rows": 39236,
+      "columns": 13,
+      "size_bytes": 1271266,
+      "size_kb": 1241.47,
+      "size_mb": 1.2124
+    }
+  ],
+  "local_analytics_total_mb": 1.44,
+  "bq_tables": [
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.dim_calendar",
+      "table_name": "dim_calendar",
+      "table_type": "TABLE",
+      "num_rows": 91,
+      "num_bytes": 6896,
+      "size_mb": 0.0066,
+      "num_columns": 11,
+      "time_partitioning": null,
+      "range_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T15:02:21.375000+00:00",
+      "expires_utc": "2027-02-04T15:02:21.375000+00:00"
+    },
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.fact_taxi_trips",
+      "table_name": "fact_taxi_trips",
+      "table_type": "TABLE",
+      "num_rows": 9075541,
+      "num_bytes": 2792241644,
+      "size_mb": 2662.8891,
+      "num_columns": 36,
+      "time_partitioning": null,
+      "range_partitioning": {
+        "field": "pickup_day_of_year",
+        "start": 1,
+        "end": 92,
+        "interval": 1
+      },
+      "clustering_fields": [
+        "PUBorough",
+        "payment_type"
+      ],
+      "created_utc": "2026-12-06T15:02:28.934000+00:00",
+      "expires_utc": "2027-02-04T15:02:28.934000+00:00"
+    },
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.fact_taxi_trips_unopt",
+      "table_name": "fact_taxi_trips_unopt",
+      "table_type": "TABLE",
+      "num_rows": 9075541,
+      "num_bytes": 2792241644,
+      "size_mb": 2662.8891,
+      "num_columns": 36,
+      "time_partitioning": null,
+      "range_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T15:02:33.913000+00:00",
+      "expires_utc": "2027-02-04T15:02:33.913000+00:00"
+    },
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.taxi_zone_lookup",
+      "table_name": "taxi_zone_lookup",
+      "table_type": "TABLE",
+      "num_rows": 265,
+      "num_bytes": 12393,
+      "size_mb": 0.0118,
+      "num_columns": 4,
+      "time_partitioning": null,
+      "range_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T14:42:58.830000+00:00",
+      "expires_utc": "2027-02-04T14:42:58.830000+00:00"
+    },
+    {
+      "table_id": "acefile-481917.nyc_taxi_dw.yellow_taxi_clean",
+      "table_name": "yellow_taxi_clean",
+      "table_type": "TABLE",
+      "num_rows": 9075541,
+      "num_bytes": 1415784396,
+      "size_mb": 1350.1972,
+      "num_columns": 20,
+      "time_partitioning": null,
+      "range_partitioning": null,
+      "clustering_fields": [],
+      "created_utc": "2026-12-06T14:47:19.455000+00:00",
+      "expires_utc": "2027-02-04T14:47:19.455000+00:00"
+    }
+  ],
+  "jobs_metrics": [
+    {
+      "job_name": "ctas_dim_calendar",
+      "job_id": "cfdfde01-a946-47fd-8623-5491931e9dbb",
+      "elapsed_sec": 2.366,
+      "bytes_processed": 0,
+      "mb_processed": 0.0,
+      "bytes_billed": 0,
+      "cache_hit": false
+    },
+    {
+      "job_name": "ctas_fact_taxi_trips",
+      "job_id": "3be9e4eb-01e6-4724-b567-e53122db468b",
+      "elapsed_sec": 7.592,
+      "bytes_processed": 1415796163,
+      "mb_processed": 1350.208,
+      "bytes_billed": 1416626176,
+      "cache_hit": false
+    },
+    {
+      "job_name": "ctas_fact_taxi_trips_unopt",
+      "job_id": "6abc571c-7d3b-4707-8c51-b73f54e8eeb3",
+      "elapsed_sec": 4.717,
+      "bytes_processed": 2792241644,
+      "mb_processed": 2662.889,
+      "bytes_billed": 2792357888,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_dim_calendar_count",
+      "job_id": "00d82f7b-acf7-48c5-aaf8-6e19d77b8713",
+      "elapsed_sec": 1.151,
+      "bytes_processed": 0,
+      "mb_processed": 0.0,
+      "bytes_billed": 0,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_airport_zones",
+      "job_id": "5a7f5626-05b5-49c3-8271-84586b73c680",
+      "elapsed_sec": 1.336,
+      "bytes_processed": 0,
+      "mb_processed": 0.0,
+      "bytes_billed": 0,
+      "cache_hit": true
+    },
+    {
+      "job_name": "verify_unopt_count",
+      "job_id": "5e349ca0-ce40-46a0-9649-7a048998eb65",
+      "elapsed_sec": 1.02,
+      "bytes_processed": 0,
+      "mb_processed": 0.0,
+      "bytes_billed": 0,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_fact_summary",
+      "job_id": "971c0ef9-a1d9-451c-b971-aeda2f1a5dff",
+      "elapsed_sec": 1.534,
+      "bytes_processed": 632900188,
+      "mb_processed": 603.581,
+      "bytes_billed": 633339904,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_time_slot_dist",
+      "job_id": "62d579cd-9efc-4dfd-adc1-a10b3f9df975",
+      "elapsed_sec": 1.334,
+      "bytes_processed": 179826430,
+      "mb_processed": 171.496,
+      "bytes_billed": 180355072,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_puborough_dist",
+      "job_id": "1b2b1c0e-1c16-4cde-bd57-d8f64e80b811",
+      "elapsed_sec": 1.311,
+      "bytes_processed": 97267584,
+      "mb_processed": 92.762,
+      "bytes_billed": 97517568,
+      "cache_hit": false
+    },
+    {
+      "job_name": "verify_partitions_meta",
+      "job_id": "d1229bd3-6325-46d9-8565-879bcb9e68d3",
+      "elapsed_sec": 1.352,
+      "bytes_processed": 10485760,
+      "mb_processed": 10.0,
+      "bytes_billed": 10485760,
+      "cache_hit": false
+    },
+    {
+      "job_name": "export_dim_calendar.parquet",
+      "job_id": "c5f3e657-2381-4be9-88ca-c143965eb22a",
+      "elapsed_sec": 1.587,
+      "bytes_processed": 6896,
+      "mb_processed": 0.007,
+      "bytes_billed": 10485760,
+      "cache_hit": false
+    },
+    {
+      "job_name": "export_daily_borough_payment_summary.parquet",
+      "job_id": "113984c9-b3f1-4668-8048-d95792efc676",
+      "elapsed_sec": 2.628,
+      "bytes_processed": 1136221833,
+      "mb_processed": 1083.586,
+      "bytes_billed": 1136656384,
+      "cache_hit": false
+    },
+    {
+      "job_name": "export_hourly_mobility_summary.parquet",
+      "job_id": "c1f7e45b-bbe5-4cb5-9da8-b1b1eb1ab344",
+      "elapsed_sec": 1.6,
+      "bytes_processed": 932859696,
+      "mb_processed": 889.644,
+      "bytes_billed": 933232640,
+      "cache_hit": false
+    },
+    {
+      "job_name": "export_od_route_summary.parquet",
+      "job_id": "385803c6-da2b-4f45-bc01-6bbe85dba4d0",
+      "elapsed_sec": 10.781,
+      "bytes_processed": 974475259,
+      "mb_processed": 929.332,
+      "bytes_billed": 975175680,
+      "cache_hit": false
+    }
+  ],
+  "schema": [
+    {
+      "name": "VendorID",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "Kode penyedia layanan argometer TPEP"
+    },
+    {
+      "name": "tpep_pickup_datetime",
+      "bq_type": "DATETIME",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "Waktu penjemputan penumpang (NYC local)"
+    },
+    {
+      "name": "tpep_dropoff_datetime",
+      "bq_type": "DATETIME",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "Waktu penurunan penumpang (NYC local)"
+    },
+    {
+      "name": "pickup_date",
+      "bq_type": "DATE",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Tanggal penjemputan"
+    },
+    {
+      "name": "pickup_day_of_year",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Urutan hari dalam tahun 2024 (1=1 Jan s.d. 91=31 Mar; kunci partisi harian Sandbox)"
+    },
+    {
+      "name": "pickup_hour",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Jam penjemputan (0\u201323)"
+    },
+    {
+      "name": "day_of_week",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Derived (Calendar JOIN)",
+      "description": "Indeks hari BigQuery (1=Minggu s.d. 7=Sabtu)"
+    },
+    {
+      "name": "day_name",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Calendar JOIN)",
+      "description": "Nama hari dalam bahasa Inggris"
+    },
+    {
+      "name": "is_weekend",
+      "bq_type": "BOOLEAN",
+      "mode": "NULLABLE",
+      "origin": "Derived (Calendar JOIN)",
+      "description": "Penanda akhir pekan (Sabtu/Minggu)"
+    },
+    {
+      "name": "time_slot",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Kategori periode jam operasional (4 slot)"
+    },
+    {
+      "name": "pickup_month",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Bulan penjemputan (2024-01 s.d. 2024-03)"
+    },
+    {
+      "name": "passenger_count",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Jumlah penumpang (1\u20136)"
+    },
+    {
+      "name": "trip_distance",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Jarak tempuh perjalanan (mil)"
+    },
+    {
+      "name": "trip_duration_min",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Derived (Temporal)",
+      "description": "Durasi perjalanan dalam menit (1\u2013180)"
+    },
+    {
+      "name": "avg_speed_mph",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Derived (Physical)",
+      "description": "Kecepatan rata-rata perjalanan (mil/jam, <=80)"
+    },
+    {
+      "name": "RatecodeID",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Kode tarif akhir TLC (1\u20136 atau 99=Unknown)"
+    },
+    {
+      "name": "store_and_fwd_flag",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Flag penyimpanan lokal sebelum kirim (Y/N/U)"
+    },
+    {
+      "name": "PULocationID",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "ID zona penjemputan TLC (1\u2013265)"
+    },
+    {
+      "name": "PUBorough",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Zone JOIN)",
+      "description": "Nama Borough penjemputan"
+    },
+    {
+      "name": "PUZone",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Zone JOIN)",
+      "description": "Nama zona penjemputan"
+    },
+    {
+      "name": "DOLocationID",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "ID zona penurunan TLC (1\u2013265)"
+    },
+    {
+      "name": "DOBorough",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Zone JOIN)",
+      "description": "Nama Borough penurunan"
+    },
+    {
+      "name": "DOZone",
+      "bq_type": "STRING",
+      "mode": "NULLABLE",
+      "origin": "Derived (Zone JOIN)",
+      "description": "Nama zona penurunan"
+    },
+    {
+      "name": "payment_type",
+      "bq_type": "INTEGER",
+      "mode": "NULLABLE",
+      "origin": "Original",
+      "description": "Kode metode pembayaran (0, 1, 2, 3, 4)"
+    },
+    {
+      "name": "fare_amount",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Tarif dasar argo (USD)"
+    },
+    {
+      "name": "fare_per_mile",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Derived (Tariff)",
+      "description": "Tarif dasar efektif per mil (USD/mil)"
+    },
+    {
+      "name": "extra",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Biaya tambahan jam sibuk/malam (USD)"
+    },
+    {
+      "name": "mta_tax",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Pajak MTA (USD)"
+    },
+    {
+      "name": "tip_amount",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Nominal tip (USD; otomatis untuk kartu kredit)"
+    },
+    {
+      "name": "tip_pct",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Derived (Domain Tip)",
+      "description": "Persentase tip atas fare_amount (khusus payment_type=1, else NULL)"
+    },
+    {
+      "name": "tolls_amount",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Biaya tol perjalanan (USD)"
+    },
+    {
+      "name": "improvement_surcharge",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Biaya tambahan peningkatan layanan (USD)"
+    },
+    {
+      "name": "congestion_surcharge",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Biaya kemacetan zona Manhattan selatan 96th St (USD)"
+    },
+    {
+      "name": "Airport_fee",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Biaya tambahan bandara JFK/LGA (USD)"
+    },
+    {
+      "name": "total_amount",
+      "bq_type": "FLOAT",
+      "mode": "NULLABLE",
+      "origin": "Original (Cleaned)",
+      "description": "Total tagihan perjalanan (USD, di luar tip tunai)"
+    },
+    {
+      "name": "is_airport_trip",
+      "bq_type": "BOOLEAN",
+      "mode": "NULLABLE",
+      "origin": "Derived (Domain Route)",
+      "description": "Penanda rute bandara (Ratecode 2/3, Airport_fee>0, atau zona 1/132/138)"
+    }
+  ]
+}

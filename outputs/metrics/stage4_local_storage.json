@@ -1,5 +1,5 @@
 {
-  "audited_at_wib": "2026-12-06T21:47:07.622623+07:00",
+  "audited_at_wib": "2026-12-06T22:03:03.606002+07:00",
   "layers": {
     "raw": {
       "directory": "data/raw",
@@ -202,19 +202,48 @@
     },
     "analytics": {
       "directory": "data/analytics",
-      "status": "empty_pending",
-      "parquet_file_count": 0,
+      "status": "populated",
+      "parquet_file_count": 4,
       "csv_file_count": 0,
-      "parquet_rows": 0,
+      "parquet_rows": 44169,
       "csv_rows": 0,
-      "parquet_bytes": 0,
-      "parquet_mb": 0.0,
+      "parquet_bytes": 1513250,
+      "parquet_mb": 1.44,
       "csv_bytes": 0,
-      "total_bytes": 0,
-      "total_mb": 0.0,
-      "files": []
+      "total_bytes": 1513250,
+      "total_mb": 1.44,
+      "files": [
+        {
+          "path": "data/analytics/daily_borough_payment_summary.parquet",
+          "kind": "parquet",
+          "size_bytes": 186264,
+          "size_mb": 0.18,
+          "rows": 4199
+        },
+        {
+          "path": "data/analytics/dim_calendar.parquet",
+          "kind": "parquet",
+          "size_bytes": 4730,
+          "size_mb": 0.0,
+          "rows": 91
+        },
+        {
+          "path": "data/analytics/hourly_mobility_summary.parquet",
+          "kind": "parquet",
+          "size_bytes": 50990,
+          "size_mb": 0.05,
+          "rows": 643
+        },
+        {
+          "path": "data/analytics/od_route_summary.parquet",
+          "kind": "parquet",
+          "size_bytes": 1271266,
+          "size_mb": 1.21,
+          "rows": 39236
+        }
+      ]
     }
   },
-  "total_local_data_bytes": 584573484,
-  "total_local_data_mb": 557.49
+  "total_local_data_bytes": 586086734,
+  "total_local_data_mb": 558.94
 }

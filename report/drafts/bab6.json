@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "stage": 6,
+    "chapter": "Bab 6",
+    "title": "Bab 6. Agregasi dan Representasi Data (Tahap 6)",
+    "status": "complete",
+    "source_metrics": [
+      "outputs/metrics/stage6_analytics_meta.json",
+      "outputs/metrics/stage4_bq_storage.json",
+      "outputs/metrics/stage4_local_storage.json"
+    ]
+  },
+  "section_6_1_fitur_turunan": {
+    "heading": "6.1 Fitur Turunan",
+    "intro": "Dari 20 atribut pada tabel bersih yellow_taxi_clean, dibangun 16 kolom turunan dan hasil pengayaan dimensi (total 36 kolom pada fact_taxi_trips) langsung di Google BigQuery menggunakan operasi DDL CTAS. Ringkasan fitur baru beserta aturan pembentukannya disajikan pada tabel berikut.",
+    "columns": [
+      "Fitur Baru",
+      "Rumus atau Aturan",
+      "Tujuan Analisis"
+    ],
+    "rows": [
+      {
+        "fitur": "pickup_date",
+        "rumus": "DATE(tpep_pickup_datetime)",
+        "tujuan": "Agregasi tren harian dan 7-day moving average (A8), serta kunci JOIN ke dim_calendar."
+      },
+      {
+        "fitur": "pickup_day_of_year",
+        "rumus": "EXTRACT(DAYOFYEAR FROM DATE(tpep_pickup_datetime)) -> nilai 1 (1 Jan 2024) s.d. 91 (31 Mar 2024, termasuk 60 = 29 Feb kabisat)",
+        "tujuan": "Kunci partisi harian Integer Range Partitioning pada BigQuery Sandbox agar data historis 2024 tidak kedaluwarsa otomatis."
+      },
+      {
+        "fitur": "pickup_hour",
+        "rumus": "EXTRACT(HOUR FROM tpep_pickup_datetime) -> 0 s.d. 23",
+        "tujuan": "Analisis distribusi volume, jarak, dan pendapatan per jam operasional (A1) serta profil tip per jam (A5)."
+      },
+      {
+        "fitur": "day_of_week, day_name & is_weekend",
+        "rumus": "Diambil dari dim_calendar (EXTRACT(DAYOFWEEK): 1=Sunday .. 7=Saturday; is_weekend = day_of_week IN (1, 7))",
+        "tujuan": "Membandingkan pola mobilitas, durasi, dan pendapatan Hari Kerja vs Akhir Pekan (A2)."
+      },
+      {
+        "fitur": "time_slot",
+        "rumus": "CASE: 06–09 'Pagi Sibuk (06-09)', 10–15 'Siang (10-15)', 16–19 'Sore Sibuk (16-19)', lainnya 'Malam/Dini Hari (20-05)'",
+        "tujuan": "Pengelompokan jam sibuk vs jam lengang untuk analisis A1 dan dampak kemacetan A6."
+      },
+      {
+        "fitur": "trip_duration_min",
+        "rumus": "ROUND(DATETIME_DIFF(tpep_dropoff_datetime, tpep_pickup_datetime, SECOND) / 60.0, 2)",
+        "tujuan": "Mengukur lama perjalanan (menit) untuk analisis efisiensi operasional (A1, A2, A6) dan fitur model ML (7.4)."
+      },
+      {
+        "fitur": "avg_speed_mph",
+        "rumus": "ROUND(SAFE_DIVIDE(trip_distance, DATETIME_DIFF(..., SECOND) / 3600.0), 2)",
+        "tujuan": "Proksi tingkat kemacetan lalu lintas untuk membandingkan kecepatan terhadap tarif efektif per mil (A6)."
+      },
+      {
+        "fitur": "fare_per_mile",
+        "rumus": "ROUND(SAFE_DIVIDE(fare_amount, trip_distance), 4)",
+        "tujuan": "Mengukur tarif dasar efektif per mil (USD/mil) pada kondisi kemacetan dan rute berbeda (A6)."
+      },
+      {
+        "fitur": "tip_pct",
+        "rumus": "IF(payment_type = 1 AND fare_amount > 0, ROUND((tip_amount / fare_amount) * 100.0, 2), NULL)",
+        "tujuan": "Menghitung persentase tip bebas bias khusus kartu kredit (A5); bernilai NULL untuk transaksi non-kartu kredit (terverifikasi 0 pelanggaran)."
+      },
+      {
+        "fitur": "is_airport_trip",
+        "rumus": "RatecodeID IN (2, 3) OR Airport_fee > 0 OR PULocationID IN (1, 132, 138) OR DOLocationID IN (1, 132, 138)",
+        "tujuan": "Mengklasifikasikan perjalanan bandara (JFK, LaGuardia, Newark) vs non-bandara (A5, A7, dan fitur model ML)."
+      },
+      {
+        "fitur": "PUBorough, PUZone, DOBorough, DOZone",
+        "rumus": "Double LEFT JOIN ke taxi_zone_lookup pada PULocationID dan DOLocationID dengan COALESCE(..., 'Unknown')",
+        "tujuan": "Pemetaan zona penjemputan utama (A3), clustering tabel, dan koridor Origin-Destination per Borough (A8)."
+      }
+    ],
+    "derived_feature_observations": {
+      "airport_trips": "905.089 perjalanan (9,9728% dari 9.075.541) vs 8.170.452 non-bandara.",
+      "weekend_vs_weekday": "2.563.635 perjalanan akhir pekan (28,2477%) vs 6.511.906 hari kerja (71,7523%).",
+      "time_slot_summary": "Siang (10-15): 2.934.773 (32,34%); Malam/Dini Hari (20-05): 2.597.895 (28,63%); Sore Sibuk (16-19): 2.430.349 (26,78%); Pagi Sibuk (06-09): 1.112.524 (12,26%).",
+      "tip_pct_and_fare_per_mile_note": "Pada 7.097.497 transaksi kartu kredit, median tip_pct adalah 26,17% (rata-rata 25,34%; p99 53,10%). Pada seluruh 9.075.541 trip, median fare_per_mile adalah $7,20/mil (rata-rata $8,25/mil; p99 $20,17/mil). Nilai maksimum rasio (tip_pct max 400.000% atau fare_per_mile max $34.800/mil) muncul secara alami saat pembagi fare_amount=$0,01 atau trip_distance=0,01 mil, sehingga pada Bab 7 metrik median dan rata-rata tertimbang/agregasi jarak wajar dilaporkan berdampingan agar interpretasi tidak terdistorsi."
+    }
+  },
+  "section_6_2_integrasi_data": {
+    "heading": "6.2 Integrasi Data",
+    "intro": "Integrasi data menerapkan skema bintang (Star Schema) yang menghubungkan tabel fakta transaksi bersih yellow_taxi_clean dengan dua tabel dimensi—taxi_zone_lookup (di-JOIN dua kali untuk asal dan tujuan) serta dim_calendar—dalam satu query DDL CTAS di BigQuery.",
+    "paragraphs": [
+      "Tabel taxi_zone_lookup (265 baris) dihubungkan melalui double LEFT JOIN menggunakan kunci PULocationID = pu.LocationID (menghasilkan PUBorough dan PUZone) dan DOLocationID = doz.LocationID (menghasilkan DOBorough dan DOZone). Sementara itu, tabel dimensi kalender dim_calendar (91 hari dari 1 Januari s.d. 31 Maret 2024 termasuk tahun kabisat 29 Februari 2024 serta penanda libur federal AS) digabungkan menggunakan kunci DATE(tpep_pickup_datetime) = cal.pickup_date.",
+      "Hasil verifikasi membuktikan preservasi baris 1:1 sempurna: 9.075.541 baris masukan pada yellow_taxi_clean menghasilkan tepat 9.075.541 baris keluaran pada fact_taxi_trips tanpa duplikasi akibat JOIN. Penelusuran zona khusus juga terverifikasi akurat pada taxi_zone_lookup: LocationID 1 = Newark Airport (EWR), 132 = JFK Airport (Queens), dan 138 = LaGuardia Airport (Queens). Untuk zona administratif khusus TLC bernilai ID 264 (Unknown, 27.438 penjemputan / 38.245 penurunan) dan ID 265 (N/A, 1.487 penjemputan / 31.606 penurunan), seluruhnya tetap terpetakan rapi tanpa kehilangan transaksi."
+    ],
+    "join_verification_table": {
+      "columns": [
+        "Tabel Sumber / Referensi",
+        "Kunci JOIN",
+        "Jenis JOIN",
+        "Cakupan & Hasil Verifikasi"
+      ],
+      "rows": [
+        {
+          "tabel": "yellow_taxi_clean (Fakta Utama)",
+          "kunci": "PULocationID, DOLocationID, DATE(tpep_pickup_datetime)",
+          "jenis": "Tabel Kiri Utama",
+          "hasil": "9.075.541 baris -> 9.075.541 baris (preservasi 1:1 sempurna)"
+        },
+        {
+          "tabel": "taxi_zone_lookup (pu & doz)",
+          "kunci": "PULocationID = pu.LocationID & DOLocationID = doz.LocationID",
+          "jenis": "Double LEFT JOIN",
+          "hasil": "265 zona terpetakan; 89,94% penjemputan di Manhattan (8.162.819) & 8,56% di Queens (776.719); bandara ID 1/132/138 terverifikasi"
+        },
+        {
+          "tabel": "dim_calendar (cal)",
+          "kunci": "DATE(tpep_pickup_datetime) = cal.pickup_date",
+          "jenis": "LEFT JOIN",
+          "hasil": "91 hari Q1 2024 (1 Jan – 31 Mar 2024) seluruhnya terisi tanpa NULL tanggal"
+        }
+      ]
+    }
+  },
+  "section_6_3_desain_tabel_analitik": {
+    "heading": "6.3 Desain Tabel Analitik",
+    "intro": "Rancangan tabel analitik utama fact_taxi_trips (beserta salinan baseline fact_taxi_trips_unopt dan kubus ringkasan Parquet lokal di data/analytics/) dirangkum pada tabel berikut.",
+    "columns": [
+      "Aspek",
+      "Keterangan"
+    ],
+    "rows": [
+      {
+        "aspek": "Nama tabel analitik",
+        "keterangan": "acefile-481917.nyc_taxi_dw.fact_taxi_trips (didampingi baseline non-partisi fact_taxi_trips_unopt untuk benchmark Bab 7.3 dan 4 kubus ringkasan Parquet lokal di data/analytics/)"
+      },
+      {
+        "aspek": "Granularitas (satu baris mewakili)",
+        "keterangan": "Satu perjalanan sah NYC Yellow Taxi pada Q1 2024 (1 Januari s.d. 31 Maret 2024) lengkap dengan dimensi zona asal-tujuan, kalender, dan metrik efisiensi perjalanan."
+      },
+      {
+        "aspek": "Partisi dan clustering",
+        "keterangan": "PARTITION BY RANGE_BUCKET(pickup_day_of_year, GENERATE_ARRAY(1, 92, 1)) dan CLUSTER BY PUBorough, payment_type. Temuan teknis BigQuery Sandbox: partisi berbasis DATE (TimePartitioning) memberlakukan batas kedaluwarsa partisi 60 hari terhitung dari nilai tanggal (sehingga partisi historis 2024 langsung terhapus menjadi 0 baris). Integer Range Partitioning pada pickup_day_of_year (1–91) menghindari penghapusan otomatis partisi historis, menjaga seluruh 9.075.541 baris di bawah retensi tabel 60 hari (s.d. 4 Feb 2027), serta terbukti pada INFORMATION_SCHEMA.PARTITIONS menghasilkan tepat 91 partisi harian (ID 1–91; rata-rata 99.731,2 baris/partisi; min 64.231; maks 129.028; 0 baris di __NULL__/__UNPARTITIONED__). Clustering PUBorough dan payment_type mengoptimalkan filter geografis dan filter kartu kredit (A3–A8)."
+      },
+      {
+        "aspek": "Jumlah baris dan kolom akhir",
+        "keterangan": "9.075.541 baris x 36 kolom (2.662,89 MB logis di BigQuery; total seluruh 5 tabel di dataset nyc_taxi_dw = 6,5195 GiB dari kuota gratis 10 GiB Sandbox [65,20%]; total pemrosesan query Tahap 6 = 7,6108 GiB dari kuota 1.024 GiB/bulan [0,74%]). Ringkasan lokal data/analytics/ hanya berukuran 1,44 MB (4 berkas Parquet Snappy)."
+      }
+    ],
+    "local_analytics_cubes": [
+      {
+        "filename": "dim_calendar.parquet",
+        "rows": 91,
+        "columns": 11,
+        "size_kb": 4.62
+      },
+      {
+        "filename": "daily_borough_payment_summary.parquet",
+        "rows": 4199,
+        "columns": 19,
+        "size_kb": 181.9
+      },
+      {
+        "filename": "hourly_mobility_summary.parquet",
+        "rows": 643,
+        "columns": 15,
+        "size_kb": 49.79
+      },
+      {
+        "filename": "od_route_summary.parquet",
+        "rows": 39236,
+        "columns": 13,
+        "size_kb": 1241.47
+      }
+    ]
+  }
+}

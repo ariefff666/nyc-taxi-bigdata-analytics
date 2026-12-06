@@ -27,6 +27,7 @@ CREATE OR REPLACE TABLE `acefile-481917.nyc_taxi_dw.taxi_zone_lookup` (
 CREATE OR REPLACE TABLE `acefile-481917.nyc_taxi_dw.dim_calendar` AS
 SELECT
   d AS pickup_date,
+  EXTRACT(DAYOFYEAR FROM d) AS pickup_day_of_year, -- 1 (Jan 1) .. 91 (Mar 31)
   EXTRACT(YEAR FROM d) AS year,
   EXTRACT(MONTH FROM d) AS month,
   FORMAT_DATE('%B', d) AS month_name,
@@ -68,9 +69,12 @@ CREATE TABLE IF NOT EXISTS `acefile-481917.nyc_taxi_dw.yellow_taxi_clean` (
 );
 
 -- 5. Analytics Fact Table — Optimized (executed in Stage 6 via DDL CTAS)
--- Partitioned by pickup_date (91 daily partitions) and clustered by (PUBorough, payment_type)
+-- Sandbox Note: DATE-based TimePartitioning in BigQuery Sandbox enforces a 60-day partition_expiration_ms
+-- evaluated against the partition date value (dropping historical 2024 partitions immediately).
+-- Integer Range Partitioning on pickup_day_of_year (1..91) avoids partition-level expiration, preserves
+-- all 9.07M rows under the 60-day table expiration, and still provides 91 exact daily partitions + clustering.
 CREATE OR REPLACE TABLE `acefile-481917.nyc_taxi_dw.fact_taxi_trips`
-PARTITION BY pickup_date
+PARTITION BY RANGE_BUCKET(pickup_day_of_year, GENERATE_ARRAY(1, 92, 1))
 CLUSTER BY PUBorough, payment_type
 AS
 SELECT
@@ -78,6 +82,7 @@ SELECT
   c.tpep_pickup_datetime,
   c.tpep_dropoff_datetime,
   DATE(c.tpep_pickup_datetime) AS pickup_date,
+  EXTRACT(DAYOFYEAR FROM DATE(c.tpep_pickup_datetime)) AS pickup_day_of_year,
   EXTRACT(HOUR FROM c.tpep_pickup_datetime) AS pickup_hour,
   cal.day_of_week,
   cal.day_name,
